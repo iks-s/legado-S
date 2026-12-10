@@ -13,6 +13,7 @@ import io.legado.app.domain.model.readaloud.ReadAloudEngineSelection
 import io.legado.app.domain.model.readaloud.ReadAloudVoice
 import io.legado.app.help.readaloud.effect.VoiceEffectStore
 import io.legado.app.help.readaloud.playback.PlaybackSpeedLimits
+import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
 import io.legado.app.help.readaloud.playback.ReadAloudAudioStore
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.model.ReadAloud.getReadAloudClass
@@ -134,8 +135,14 @@ object ReadAloud {
 
     private fun getReadAloudClass(): Class<*> {        val ttsEngine = ttsEngine
         GSON.fromJsonObject<ReadAloudEngineSelection>(ttsEngine).getOrNull()
-            ?.takeIf { it.engineType == ReadAloudVoice.ENGINE_CLOUD }
+            ?.takeIf {
+                it.engineType == ReadAloudVoice.ENGINE_CLOUD ||
+                    it.engineType == ReadAloudVoice.ENGINE_PLUGIN
+            }
             ?.let { selection ->
+                if (selection.engineType == ReadAloudVoice.ENGINE_PLUGIN &&
+                    !ZReadAloudPluginRegistry.isExecutable(selection.engineId, selection.speakerId)
+                ) return@let
                 coordinatorDefaultEngineType = selection.engineType
                 coordinatorDefaultEngineId = selection.engineId
                 coordinatorDefaultSpeakerId = selection.speakerId

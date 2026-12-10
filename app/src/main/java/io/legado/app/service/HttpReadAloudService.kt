@@ -74,6 +74,10 @@ import io.legado.app.help.readaloud.playback.HttpTtsEmotionMapper
 import io.legado.app.help.readaloud.playback.PlaybackSpeedLimits
 import io.legado.app.help.readaloud.playback.ReadAloudAudioStore
 import io.legado.app.help.readaloud.playback.SystemTtsFileSynthesizer
+import io.legado.app.help.readaloud.plugin.ReadAloudPluginManifest
+import io.legado.app.help.readaloud.plugin.ReadAloudPluginVoice
+import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
+import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRuntime
 import io.legado.app.help.readaloud.playback.httpTtsAudioCacheSourceKey
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
@@ -127,6 +131,7 @@ class HttpReadAloudService : BaseReadAloudService(),
         get() = synthesisSpeed(ReadAloud.httpTTS) * globalPlaybackSpeed
 
     private val httpAudioSynthesizer = HttpTtsAudioSynthesizer(GlobalContext.get().get<HttpTtsRepository>())
+    private val zPluginRuntime = ZReadAloudPluginRuntime()
     private val readAloudSettingsGateway = GlobalContext.get().get<ReadAloudSettingsGateway>()
     private var readAloudSettings: ReadAloudSettings = readAloudSettingsGateway.currentSettings
 
@@ -973,12 +978,21 @@ class HttpReadAloudService : BaseReadAloudService(),
                                 }
 
                                 else -> {
-                                    val inputStream = getSpeakStream(
-                                        itemHttpTts, speakText, routedVoice, cueEmotion
-                                    )
-                                    createSpeakFile(
-                                        fileName, inputStream ?: throw NoStackTraceException("HTTP 引擎未返回当前句的音频")
-                                    )
+                                    if (routedVoice.engineType == ReadAloudVoice.ENGINE_PLUGIN) {
+                                        val manifest = ZReadAloudPluginRegistry.manifest(routedVoice.engineId)
+                                            ?: throw NoStackTraceException("TTS 插件不存在：${routedVoice.engineId}")
+                                        val pluginVoice = ZReadAloudPluginRegistry.voice(routedVoice.engineId, routedVoice.speakerId)
+                                            ?: throw NoStackTraceException("TTS 插件音色不存在：${routedVoice.speakerId}")
+                                        val audio = zPluginRuntime.synthesize(manifest, pluginVoice, speakText)
+                                        synthesizeSpeakFile(fileName) { output -> output.writeBytes(audio.bytes); true }
+                                    } else {
+                                        val inputStream = getSpeakStream(
+                                            itemHttpTts, speakText, routedVoice, cueEmotion
+                                        )
+                                        createSpeakFile(
+                                            fileName, inputStream ?: throw NoStackTraceException("HTTP 引擎未返回当前句的音频")
+                                        )
+                                    }
                                 }
                             }
                         }.onFailure {
@@ -1233,6 +1247,15 @@ class HttpReadAloudService : BaseReadAloudService(),
                             roleType = cue?.roleType ?: SpeechRoleType.Unknown,
                         )
                     }
+                }
+
+                ReadAloudVoice.ENGINE_PLUGIN -> {
+                    val manifest = ZReadAloudPluginRegistry.manifest(routedVoice.engineId)
+                        ?: throw NoStackTraceException("TTS 插件不存在：${routedVoice.engineId}")
+                    val pluginVoice = ZReadAloudPluginRegistry.voice(routedVoice.engineId, routedVoice.speakerId)
+                        ?: throw NoStackTraceException("TTS 插件音色不存在：${routedVoice.speakerId}")
+                    val audio = zPluginRuntime.synthesize(manifest, pluginVoice, speakText)
+                    synthesizeSpeakFile(fileName) { output -> output.writeBytes(audio.bytes); true }
                 }
 
                 ReadAloudVoice.ENGINE_HTTP -> {
@@ -1729,6 +1752,10 @@ class HttpReadAloudService : BaseReadAloudService(),
                         "${CloudTtsRoleInstructionMapper.VERSION}:" +
                         cueRoleType.storageValue
 
+            ReadAloudVoice.ENGINE_PLUGIN ->
+                "plugin:${routedVoice.engineId}:${routedVoice.revision}:${routedVoice.speakerId}:" +
+                        "${routedVoice.traitsJson}:${routedVoice.emotionCatalogJson}:$cueEmotion"
+
             else -> httpSourceKey(routedVoice, cueEmotion, httpTts)
         }
     }
@@ -1759,9 +1786,11 @@ class HttpReadAloudService : BaseReadAloudService(),
             ?: throw NoStackTraceException("HTTP TTS 引擎不存在：${voice.engineId}")
     }
 
-    private fun isVoiceExecutable(voice: ReadAloudVoice): Boolean =
-        voice.engineType != ReadAloudVoice.ENGINE_HTTP ||
-            voice.engineId.toLongOrNull()?.let(appDb.httpTTSDao::get) != null
+    private fun isVoiceExecutable(voice: ReadAloudVoice): Boolean = when (voice.engineType) {
+        ReadAloudVoice.ENGINE_HTTP -> voice.engineId.toLongOrNull()?.let(appDb.httpTTSDao::get) != null
+        ReadAloudVoice.ENGINE_PLUGIN -> ZReadAloudPluginRegistry.isExecutable(voice.engineId, voice.speakerId)
+        else -> true
+    }
 
     private fun coordinatorDefaultRoute(default: HttpTTS, engineIds: Set<String>? = null): SpeechEngineRoute {
         val type = ReadAloud.coordinatorDefaultEngineType
@@ -1784,13 +1813,17 @@ class HttpReadAloudService : BaseReadAloudService(),
         return SpeechVoiceRouter.route(
             cue = cue,
             isExecutable = { voice ->
-                voice.engineType != ReadAloudVoice.ENGINE_HTTP ||
-                    (engineIds?.contains(voice.engineId) ?: isVoiceExecutable(voice))
+                when (voice.engineType) {
+                    ReadAloudVoice.ENGINE_HTTP -> engineIds?.contains(voice.engineId) ?: isVoiceExecutable(voice)
+                    ReadAloudVoice.ENGINE_PLUGIN -> isVoiceExecutable(voice)
+                    else -> true
+                }
             },
             supportedEngineTypes = setOf(
                 ReadAloudVoice.ENGINE_HTTP,
                 ReadAloudVoice.ENGINE_SYSTEM,
                 ReadAloudVoice.ENGINE_CLOUD,
+                ReadAloudVoice.ENGINE_PLUGIN,
             ),
             defaultRoute = coordinatorDefaultRoute(default, engineIds),
         ).voice!!
@@ -2230,5 +2263,6 @@ private const val AUDIO_DOWNLOAD_SENTENCE_TIMEOUT_MS = 120_000L
 private const val SPEAK_FILE_WAIT_MILLIS = 60_000L
 
 internal fun needsFileSynthesis(engineTypes: Iterable<String>): Boolean = engineTypes.any {
-    it == ReadAloudVoice.ENGINE_SYSTEM || it == ReadAloudVoice.ENGINE_CLOUD
+    it == ReadAloudVoice.ENGINE_SYSTEM ||
+        it == ReadAloudVoice.ENGINE_CLOUD || it == ReadAloudVoice.ENGINE_PLUGIN
 }

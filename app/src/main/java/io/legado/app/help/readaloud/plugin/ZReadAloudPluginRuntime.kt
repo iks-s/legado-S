@@ -1,0 +1,201 @@
+package io.legado.app.help.readaloud.plugin
+
+import android.util.Base64
+import com.script.ScriptBindings
+import com.script.rhino.RhinoScriptEngine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.File
+import java.security.MessageDigest
+import java.util.UUID
+
+/**
+ * Z·阅读插件的同步 PluginJS.getAudio 运行时。
+ *
+ * 这是插件进入 MD3 播放链路的边界：插件代码在 Rhino 中执行，插件可见对象只有
+ * ttsrv/fs/http，结果被归一化成音频字节，再交给现有 ExoPlayer 缓存层。
+ */
+class ZReadAloudPluginRuntime(
+    private val httpClient: OkHttpClient = OkHttpClient(),
+) {
+    suspend fun synthesize(
+        plugin: ReadAloudPluginManifest,
+        voice: ReadAloudPluginVoice,
+        text: String,
+        userVars: Map<String, String> = emptyMap(),
+    ): ReadAloudPluginAudio = withContext(Dispatchers.IO) {
+        require(plugin.enabled) { "TTS 插件已禁用: ${plugin.id}" }
+        require(voice.enabled) { "TTS 音色已禁用: ${voice.voiceTag}" }
+        val bridge = PluginRuntimeBridge(
+            httpClient = httpClient,
+            plugin = plugin,
+            voice = voice,
+            text = text,
+            userVars = plugin.userVars + userVars,
+        )
+        val source = ScriptBindings().apply {
+            this["ttsrv"] = bridge
+            this["fs"] = bridge.fs
+            this["http"] = bridge.http
+            this["__jreadCtx"] = bridge
+            this["console"] = bridge.logger
+            this["logger"] = bridge.logger
+            this["Buffer"] = bridge.buffer
+        }
+        val requestJson = """
+            {"text":${json(text)},"locale":${json(voice.locale)},"voice":${json(voice.voice)},
+             "rate":${voice.speed},"speed":${voice.speed},"volume":${voice.volume},"pitch":${voice.pitch},
+             "data":${json(voice.voiceTag)}}
+        """.trimIndent()
+        val code = plugin.code.removePrefix("@js:").trimIndent()
+        val script = """
+            $code
+            ;(function(){
+              if (typeof PluginJS === 'undefined') throw new Error('PluginJS missing');
+              if (typeof PluginJS.onLoad === 'function') PluginJS.onLoad();
+              if (typeof PluginJS.getAudio === 'function') {
+                return PluginJS.getAudio(ttsrv.tts.text, ttsrv.tts.locale, ttsrv.tts.voice,
+                  ttsrv.tts.rate, ttsrv.tts.volume, ttsrv.tts.pitch);
+              }
+              throw new Error('PluginJS.getAudio missing; getAudioV2 requires streaming bridge');
+            })()
+        """.trimIndent()
+        val result = RhinoScriptEngine.eval(script, source)
+        val bytes = toBytes(result, bridge)
+            ?: throw IllegalStateException("插件未返回可播放音频: ${plugin.name}/${voice.voiceTag}")
+        ReadAloudPluginAudio(
+            bytes = bytes,
+            sampleRate = bridge.tts.sampleRate,
+            format = bridge.tts.format,
+            postProcessed = false,
+        )
+    }
+
+    private fun toBytes(value: Any?, bridge: PluginRuntimeBridge): ByteArray? = when (value) {
+        null -> null
+        is ByteArray -> value
+        is String -> if (value.startsWith("http://") || value.startsWith("https://")) {
+            bridge.http.getBytes(value)
+        } else {
+            runCatching { Base64.decode(value, Base64.DEFAULT) }.getOrNull()
+        }
+        else -> runCatching { bridge.buffer.toBytes(value) }.getOrNull()
+    }
+
+    private fun json(value: String): String = buildString {
+        append('"')
+        value.forEach { char ->
+            when (char) {
+                '\\' -> append("\\\\")
+                '"' -> append("\\\"")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                else -> append(char)
+            }
+        }
+        append('"')
+    }
+}
+
+class PluginRuntimeBridge(
+    private val httpClient: OkHttpClient,
+    val plugin: ReadAloudPluginManifest,
+    voice: ReadAloudPluginVoice,
+    text: String,
+    userVars: Map<String, String>,
+) {
+    val tts = PluginTtsState(
+        text = text,
+        locale = voice.locale,
+        voice = voice.voice,
+        pluginId = plugin.id,
+        rate = voice.speed,
+        volume = voice.volume,
+        pitch = voice.pitch,
+        userVars = userVars,
+        data = mapOf("voiceTag" to voice.voiceTag, "displayName" to voice.displayName),
+    )
+    val fs = PluginFileFacade()
+    val http = PluginHttpFacade(httpClient)
+    val logger = PluginLogger()
+    val buffer = PluginBufferFacade()
+
+    fun getAudioSampleRate(): Int = ReadAloudPluginAudio.DEFAULT_SAMPLE_RATE
+    fun randomUUID(): String = UUID.randomUUID().toString()
+    fun md5Encode(value: String): String = digest(value, "MD5")
+    fun md5Encode16(value: String): String = md5Encode(value).substring(8, 24)
+    fun base64Encode(value: String): String = Base64.encodeToString(value.toByteArray(), Base64.NO_WRAP)
+    fun base64Decode(value: String): String = String(Base64.decode(value, Base64.DEFAULT))
+    fun strToBytes(value: String): ByteArray = value.toByteArray()
+    fun bytesToStr(value: ByteArray): String = String(value)
+
+    private fun digest(value: String, algorithm: String): String = MessageDigest.getInstance(algorithm)
+        .digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
+}
+
+data class PluginTtsState(
+    val text: String,
+    val locale: String,
+    val voice: String,
+    val pluginId: String,
+    val rate: Float,
+    val volume: Float,
+    val pitch: Int,
+    val userVars: Map<String, String>,
+    val data: Map<String, String>,
+    val sampleRate: Int = ReadAloudPluginAudio.DEFAULT_SAMPLE_RATE,
+    val format: String = "audio/wav",
+)
+
+class PluginHttpFacade(private val client: OkHttpClient) {
+    fun getString(url: String, headers: Map<String, String> = emptyMap()): String =
+        get(url, headers).use { it.body?.string().orEmpty() }
+
+    fun getBytes(url: String, headers: Map<String, String> = emptyMap()): ByteArray =
+        get(url, headers).use { it.body?.bytes() ?: ByteArray(0) }
+
+    fun get(url: String, headers: Map<String, String> = emptyMap()): okhttp3.Response =
+        client.newCall(Request.Builder().url(url).apply {
+            headers.forEach { (key, value) -> header(key, value) }
+        }.build()).execute()
+}
+
+class PluginFileFacade {
+    private val root = File(System.getProperty("java.io.tmpdir"), "legado-read-aloud-plugin")
+        .apply { mkdirs() }
+
+    fun exists(name: String): Boolean = safe(name).exists()
+    fun fileExist(name: String): Boolean = exists(name)
+    fun readText(name: String): String = safe(name).takeIf(File::exists)?.readText().orEmpty()
+    fun readTxtFile(name: String): String = readText(name)
+    fun writeFile(name: String, value: String): Boolean = safe(name).apply {
+        parentFile?.mkdirs(); writeText(value)
+    }.exists()
+    fun writeTxtFile(name: String, value: String): Boolean = writeFile(name, value)
+    fun deleteFile(name: String): Boolean = safe(name).delete()
+
+    private fun safe(name: String): File {
+        val target = File(root, name.replace("..", "_")).canonicalFile
+        require(target.path.startsWith(root.canonicalPath + File.separator)) { "插件文件路径非法" }
+        return target
+    }
+}
+
+class PluginLogger {
+    fun i(value: Any?) = android.util.Log.i("ReadAloudPlugin", value.toString())
+    fun d(value: Any?) = android.util.Log.d("ReadAloudPlugin", value.toString())
+    fun w(value: Any?) = android.util.Log.w("ReadAloudPlugin", value.toString())
+    fun e(value: Any?) = android.util.Log.e("ReadAloudPlugin", value.toString())
+}
+
+class PluginBufferFacade {
+    fun from(value: Any?, encoding: String = "utf-8"): ByteArray = toBytes(value)
+    fun toBytes(value: Any?): ByteArray = when (value) {
+        is ByteArray -> value
+        is String -> value.toByteArray(Charsets.UTF_8)
+        else -> error("不支持的插件音频结果类型: ${value?.javaClass?.name}")
+    }
+}
