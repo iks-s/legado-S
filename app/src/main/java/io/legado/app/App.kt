@@ -190,6 +190,7 @@ class App : Application(), SingletonImageLoader.Factory {
         // 它原先排在下面那个 Coroutine.async 的末尾，与 MainActivity.upVersion()
         // 并发、先后不确定；现在 DefaultData 自己判断是否有待迁移项，不再依赖
         // LocalConfig.versionCode，这里只做只读判断，数据导入仍在内部异步执行。
+        DefaultData.importDefaultTtsPlugins()
         DefaultData.upVersion()
         Coroutine.async {
             get<BackupSettingsGateway>().settings

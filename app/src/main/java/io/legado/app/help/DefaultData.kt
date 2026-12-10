@@ -10,6 +10,9 @@ import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.config.ThemeConfigStore
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.help.coroutine.Coroutine
+import io.legado.app.help.readaloud.plugin.ReadAloudPluginManifest
+import io.legado.app.help.readaloud.plugin.ReadAloudPluginVoice
+import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
 import io.legado.app.model.BookCover
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonArray
@@ -18,6 +21,16 @@ import io.legado.app.utils.printOnDebug
 import splitties.init.appCtx
 
 object DefaultData {
+
+    fun importDefaultTtsPlugins() {
+        val json = appCtx.assets.open("defaultData/ttsPlugins.json").bufferedReader().use { it.readText() }
+        val root = GSON.fromJson(json, Map::class.java)
+        val plugins = GSON.fromJson(GSON.toJson(root["plugins"]), Array<ReadAloudPluginManifest>::class.java).toList()
+        val voices = GSON.fromJson(GSON.toJson(root["voices"]), Array<ReadAloudPluginVoice>::class.java).toList()
+        plugins.forEach { plugin ->
+            ZReadAloudPluginRegistry.register(plugin, voices.filter { it.pluginId == plugin.id })
+        }
+    }
 
     fun upVersion() {
         // 只读判断，无副作用：是否有待迁移项不依赖 MainActivity 写入

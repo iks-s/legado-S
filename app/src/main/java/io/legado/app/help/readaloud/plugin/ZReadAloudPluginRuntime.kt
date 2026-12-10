@@ -30,6 +30,7 @@ class ZReadAloudPluginRuntime(
     ): ReadAloudPluginAudio = withContext(Dispatchers.IO) {
         require(plugin.enabled) { "TTS 插件已禁用: ${plugin.id}" }
         require(voice.enabled) { "TTS 音色已禁用: ${voice.voiceTag}" }
+        val websocketFactory = ZReadAloudPluginWebSocketFactory(httpClient)
         val bridge = PluginRuntimeBridge(
             httpClient = httpClient,
             plugin = plugin,
@@ -70,6 +71,7 @@ class ZReadAloudPluginRuntime(
             this["logger"] = bridge.logger
             this["Buffer"] = bridge.buffer
             this["__jreadAudioCallback"] = bridge.audioCallback
+            this["__jreadWebsocketFactory"] = websocketFactory
         }
         val bytes = toBytes(result, bridge) ?: bridge.audioCallback.awaitBytes()
             ?: throw IllegalStateException("插件未返回可播放音频: ${plugin.name}/${voice.voiceTag}")

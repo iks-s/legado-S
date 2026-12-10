@@ -43,4 +43,8 @@ object ZReadAloudPluginRegistry {
         manifests.clear()
         voices.clear()
     }
+
+    fun exportJson(): String = gson.toJson(
+        mapOf("plugins" to manifests.values.toList(), "voices" to voices.values.toList())
+    )
 }
