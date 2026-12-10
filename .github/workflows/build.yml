@@ -77,6 +77,21 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           grep -n -E 'What went wrong|FAILURE|e: |error:|Could not|Unresolved|Compilation error' gradle-build.log | tail -120 || true
 
+      - name: Publish temporary Gradle diagnostic branch
+        if: ${{ failure() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp gradle-build.log /tmp/gradle-build.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan cloud-build-diagnostics
+          git rm -rf . >/dev/null 2>&1 || true
+          cp /tmp/gradle-build.log gradle-build.log
+          git add gradle-build.log
+          git commit -m "ci: temporary Gradle diagnostic for run $GITHUB_RUN_ID"
+          git push --force origin HEAD:cloud-build-diagnostics
+
       - name: Upload Gradle diagnostic log
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
