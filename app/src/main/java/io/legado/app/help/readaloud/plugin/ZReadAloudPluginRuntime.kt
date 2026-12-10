@@ -9,6 +9,9 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import okio.ByteString
+import org.mozilla.javascript.Scriptable
+import org.mozilla.javascript.ScriptableObject
 import splitties.init.appCtx
 import java.io.File
 import java.security.MessageDigest
@@ -298,7 +301,16 @@ class PluginBufferFacade {
     fun from(value: Any?, encoding: String = "utf-8"): ByteArray = toBytes(value)
     fun toBytes(value: Any?): ByteArray = when (value) {
         is ByteArray -> value
+        is ByteString -> value.toByteArray()
         is String -> value.toByteArray(Charsets.UTF_8)
+        is java.io.InputStream -> value.use { it.readBytes() }
+        is Scriptable -> {
+            val length = (ScriptableObject.getProperty(value, "length") as? Number)?.toInt()
+                ?: error("插件音频数组没有 length")
+            ByteArray(length) { index ->
+                ((ScriptableObject.getProperty(value, index) as? Number)?.toInt() ?: 0).toByte()
+            }
+        }
         else -> error("不支持的插件音频结果类型: ${value?.javaClass?.name}")
     }
 }

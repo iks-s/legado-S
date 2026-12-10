@@ -31,7 +31,7 @@ class ZReadAloudPluginWebSocketFactory(
         is Map<*, *> -> entries.mapNotNull { (key, value) ->
             if (key == null || value == null) null else key.toString() to value.toString()
         }.toMap()
-        is NativeObject -> ids.mapNotNull { key ->
+        is NativeObject -> getIds().mapNotNull { key ->
             val value = get(key.toString(), this)
             if (value == null) null else key.toString() to value.toString()
         }.toMap()
