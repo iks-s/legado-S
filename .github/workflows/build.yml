@@ -13,19 +13,8 @@ on:
       - '**/*.properties'
       - 'gradle/**'
       - '.github/workflows/build.yml'
-  pull_request:
-    paths:
-      - '**/*.kt'
-      - '**/*.kts'
-      - '**/*.java'
-      - '**/*.xml'
-      - '**/*.gradle*'
-      - '**/*.properties'
-      - 'gradle/**'
-      - '.github/workflows/build.yml'
-
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-build-${{ github.workflow }}-${{ github.ref }}
@@ -76,12 +65,20 @@ jobs:
           -Dorg.gradle.parallel=false
           -Pkotlin.daemon.jvmargs="-Xmx3g -Xms256m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC"
 
-      - name: Upload APKs
-        uses: actions/upload-artifact@v4
+      - name: Prepare release assets
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          while IFS= read -r apk; do
+            cp "$apk" "release-assets/$(basename "$apk")"
+          done < <(find app/build/outputs/apk -type f -name '*.apk' -print)
+          test -n "$(find release-assets -type f -name '*.apk' -print -quit)"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
         with:
-          name: legado-md3-debug-apks
-          if-no-files-found: error
-          retention-days: 14
-          path: |
-            app/build/outputs/apk/**/*.apk
-            app/build/outputs/mapping/**/*.txt
+          tag_name: build-${{ github.run_id }}
+          name: Android build ${{ github.run_number }}
+          prerelease: true
+          generate_release_notes: false
+          files: release-assets/*.apk
