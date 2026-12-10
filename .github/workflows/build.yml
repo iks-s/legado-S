@@ -41,6 +41,9 @@ jobs:
         shell: bash
         run: sed -i '/maven.aliyun.com/d' settings.gradle
 
+      - name: Prepare pinned UI forks
+        uses: ./.github/actions/prepare-ui-forks
+
       - name: Set up Gradle and cache
         uses: gradle/actions/setup-gradle@v4
 
