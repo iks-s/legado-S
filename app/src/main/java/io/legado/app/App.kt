@@ -184,6 +184,8 @@ class App : Application(), SingletonImageLoader.Factory {
         // 普通 Context，强转 RhinoContext 会直接崩溃并把该线程永久污染。
         // 这里改为在 onCreate 中同步执行；RhinoWrapFactory 注册同理要早于任何脚本执行。
         initRhino()
+        // Z 版插件目录在正式接入 Room/导入页前保持显式清空，避免旧进程残留音色。
+        ZReadAloudPluginRegistry.clear()
         // 内置默认数据迁移放在 onCreate 同步区发起，早于任何 Activity。
         // 它原先排在下面那个 Coroutine.async 的末尾，与 MainActivity.upVersion()
         // 并发、先后不确定；现在 DefaultData 自己判断是否有待迁移项，不再依赖

@@ -9,6 +9,9 @@ import okhttp3.Request
 import java.io.File
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.io.ByteArrayOutputStream
 
 /**
  * Z·阅读插件的同步 PluginJS.getAudio 运行时。
@@ -49,7 +52,13 @@ class ZReadAloudPluginRuntime(
                 return PluginJS.getAudio(ttsrv.tts.text, ttsrv.tts.locale, ttsrv.tts.voice,
                   ttsrv.tts.rate, ttsrv.tts.volume, ttsrv.tts.pitch);
               }
-              throw new Error('PluginJS.getAudio missing; getAudioV2 requires streaming bridge');
+              if (typeof PluginJS.getAudioV2 === 'function') {
+                return PluginJS.getAudioV2({text: ttsrv.tts.text, locale: ttsrv.tts.locale,
+                  voice: ttsrv.tts.voice, rate: ttsrv.tts.rate, speed: ttsrv.tts.rate,
+                  volume: ttsrv.tts.volume, pitch: ttsrv.tts.pitch, data: ttsrv.tts.data},
+                  __jreadAudioCallback);
+              }
+              throw new Error('PluginJS.getAudio/getAudioV2 missing');
             })()
         """.trimIndent()
         val result = RhinoScriptEngine.eval(script) {
@@ -60,8 +69,9 @@ class ZReadAloudPluginRuntime(
             this["console"] = bridge.logger
             this["logger"] = bridge.logger
             this["Buffer"] = bridge.buffer
+            this["__jreadAudioCallback"] = bridge.audioCallback
         }
-        val bytes = toBytes(result, bridge)
+        val bytes = toBytes(result, bridge) ?: bridge.audioCallback.awaitBytes()
             ?: throw IllegalStateException("插件未返回可播放音频: ${plugin.name}/${voice.voiceTag}")
         ReadAloudPluginAudio(
             bytes = bytes,
@@ -116,6 +126,7 @@ class PluginRuntimeBridge(
         userVars = userVars,
         data = mapOf("voiceTag" to voice.voiceTag, "displayName" to voice.displayName),
     )
+    val audioCallback = PluginAudioCallback()
     val fs = PluginFileFacade()
     val http = PluginHttpFacade(httpClient)
     val logger = PluginLogger()
@@ -179,6 +190,29 @@ class PluginFileFacade {
         val target = File(root, name.replace("..", "_")).canonicalFile
         require(target.path.startsWith(root.canonicalPath + File.separator)) { "插件文件路径非法" }
         return target
+    }
+}
+
+class PluginAudioCallback {
+    private val latch = CountDownLatch(1)
+    private val buffer = ByteArrayOutputStream()
+    @Volatile private var error: Throwable? = null
+    @Volatile private var closed = false
+
+    fun write(value: Any?) {
+        runCatching { PluginBufferFacade().toBytes(value) }
+            .onSuccess { buffer.write(it) }
+            .onFailure { error = it; latch.countDown() }
+    }
+    fun close() { closed = true; latch.countDown() }
+    fun error(value: Any?) { error = IllegalStateException(value?.toString()); latch.countDown() }
+    fun isClosed(): Boolean = closed
+    fun hasBytes(): Boolean = buffer.size() > 0
+    fun awaitClose(timeoutMs: Long = 60_000L): Boolean = latch.await(timeoutMs, TimeUnit.MILLISECONDS)
+    fun awaitBytes(): ByteArray? {
+        awaitClose()
+        error?.let { throw it }
+        return buffer.toByteArray().takeIf { it.isNotEmpty() }
     }
 }
 
