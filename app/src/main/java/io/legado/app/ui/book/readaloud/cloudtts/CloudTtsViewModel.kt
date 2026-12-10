@@ -40,6 +40,7 @@ import io.legado.app.help.readaloud.playback.BreezeCloudTtsOptions
 import io.legado.app.help.readaloud.playback.BreezeCustomVoiceEntry
 import io.legado.app.help.readaloud.playback.CloudTtsAudioSynthesizer
 import io.legado.app.help.readaloud.playback.HttpTtsAudioSynthesizer
+import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
 import io.legado.app.help.readaloud.playback.SystemTtsFileSynthesizer
 import io.legado.app.help.readaloud.playback.SystemTtsVoiceCatalog
 import io.legado.app.lib.dialogs.SelectItem
@@ -117,6 +118,7 @@ class CloudTtsViewModel(
                         ReadAloudVoice.ENGINE_CLOUD,
                         ReadAloudVoice.ENGINE_SYSTEM,
                         ReadAloudVoice.ENGINE_HTTP,
+                        ReadAloudVoice.ENGINE_PLUGIN,
                     )
                 })
             }.collect { (allEngines, allHttpEngines, allSavedVoices) ->
@@ -1129,6 +1131,15 @@ class CloudTtsViewModel(
                         CloudTtsVoiceCatalogType.Remote,
                 )
             })
+            addAll(ZReadAloudPluginRegistry.manifests().map { plugin ->
+                TtsEngineOptionUi(
+                    engineType = ReadAloudVoice.ENGINE_PLUGIN,
+                    engineId = plugin.id,
+                    title = plugin.name,
+                    summary = plugin.description,
+                    catalogHint = "Z·阅读插件音色",
+                )
+            })
             addAll(httpEngines.map { engine ->
                 TtsEngineOptionUi(
                     engineType = ReadAloudVoice.ENGINE_HTTP,
@@ -1149,6 +1160,7 @@ class CloudTtsViewModel(
         ReadAloudVoice.ENGINE_HTTP -> httpEngines.firstOrNull {
             it.sourceId == engineId
         }?.displayName ?: engineId
+        ReadAloudVoice.ENGINE_PLUGIN -> ZReadAloudPluginRegistry.manifest(engineId)?.name ?: engineId
         else -> engineId
     }
 
@@ -1246,6 +1258,13 @@ class CloudTtsViewModel(
 
             ReadAloudVoice.ENGINE_HTTP -> engineId to
                     (httpEngines.firstOrNull { it.sourceId == engineId }?.displayName ?: engineId)
+
+            ReadAloudVoice.ENGINE_PLUGIN -> {
+                val voice = voices.firstOrNull { it.engineType == engineType && it.engineId == engineId && it.enabled && it.available }
+                    ?: return@launch toast("请先为插件选择音色")
+                val name = ZReadAloudPluginRegistry.manifest(engineId)?.name ?: engineId
+                GSON.toJson(ReadAloudEngineSelection(engineType, engineId, voice.speakerId, name)) to name
+            }
 
             ReadAloudVoice.ENGINE_CLOUD -> {
                 val voice = voices.firstOrNull {
