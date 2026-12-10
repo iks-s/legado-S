@@ -58,6 +58,7 @@ data class VoiceCatalogEntry(
     val emotionCatalogJson: String = "[]",
     val sourceRevision: Long = 0L,
     val managedBy: String = ReadAloudVoice.MANAGED_BY_CONFIGURED_TTS,
+    val available: Boolean = true,
 )
 
 data class BookVoiceBinding(

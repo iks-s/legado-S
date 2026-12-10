@@ -17,6 +17,7 @@ class ZReadAloudPluginVoiceSync(
                 engineId = voice.pluginId,
                 speakerId = voice.voiceTag,
                 displayName = voice.displayName,
+                available = ZReadAloudPluginRegistry.isExecutable(voice.pluginId, voice.voiceTag),
                 traitsJson = "[{\"locale\":${quote(voice.locale)},\"voice\":${quote(voice.voice)},\"data\":${quote(voice.dataJson)}}]",
                 managedBy = "z_plugin:${voice.pluginId}",
             )

@@ -61,7 +61,7 @@ class SyncReadAloudVoicesUseCase(
                 emotionCatalogJson = entry.emotionCatalogJson,
                 managedBy = entry.managedBy,
                 enabled = old?.enabled ?: true,
-                available = true,
+                available = entry.available,
                 // 用户排除过的音色不能因为源重新导入而复活
                 excluded = old?.excluded ?: false,
                 revision = revision,
