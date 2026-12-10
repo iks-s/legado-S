@@ -51,7 +51,7 @@ jobs:
           for client in clients:
               info = client.setdefault('client_info', {}).setdefault('android_client_info', {})
               info['package_name'] = 'io.legado.readings.debug'
-          path.write_text(json.dumps(data, indent=2) + '\\n')
+          path.write_text(json.dumps(data, indent=2) + "\n")
           PY
 
       - name: Remove Aliyun mirrors on GitHub runner
