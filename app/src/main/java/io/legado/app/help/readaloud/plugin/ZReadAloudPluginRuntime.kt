@@ -189,12 +189,6 @@ class PluginRuntimeBridge(
     val defVars: Map<String, String> get() = tts.defVars
     val context: android.content.Context get() = appCtx
 
-    fun getTts(): PluginTtsState = tts
-    fun getUserVars(): Map<String, String> = userVars
-    fun getDefVars(): Map<String, String> = defVars
-    fun getFs(): PluginFileFacade = fs
-    fun getHttp(): PluginHttpFacade = http
-    fun getContext(): android.content.Context = context
     fun getAudioSampleRate(): Int = ReadAloudPluginAudio.DEFAULT_SAMPLE_RATE
     fun httpGetString(url: String, headers: Map<String, String> = emptyMap()): String = http.getString(url, headers)
     fun httpGetBytes(url: String, headers: Map<String, String> = emptyMap()): ByteArray = http.getBytes(url, headers)

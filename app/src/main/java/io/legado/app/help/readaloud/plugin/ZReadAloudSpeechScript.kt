@@ -41,5 +41,4 @@ object ZReadAloudSpeechScriptRegistry {
 
 class SpeechScriptSource(private val sourceName: String) {
     val name: String get() = sourceName
-    fun getName(): String = sourceName
 }
