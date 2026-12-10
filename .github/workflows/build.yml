@@ -46,19 +46,30 @@ jobs:
 
       - name: Build core and comic debug APKs
         shell: bash
-        run: >-
-          ./gradlew
-          :app:assembleAppCoreDebug
-          :app:assembleAppComicDebug
-          --continue
-          --no-daemon
-          --no-parallel
-          --max-workers=2
-          --no-configuration-cache
-          --stacktrace
-          -Dorg.gradle.jvmargs="-Xmx2g -Xms256m -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 -XX:+UseG1GC"
-          -Dorg.gradle.parallel=false
-          -Pkotlin.daemon.jvmargs="-Xmx3g -Xms256m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC"
+        run: |
+          set -o pipefail
+          ./gradlew \
+            :app:assembleAppCoreDebug \
+            :app:assembleAppComicDebug \
+            --continue \
+            --no-daemon \
+            --no-parallel \
+            --max-workers=2 \
+            --no-configuration-cache \
+            --stacktrace \
+            --info \
+            -Dorg.gradle.jvmargs="-Xmx2g -Xms256m -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 -XX:+UseG1GC" \
+            -Dorg.gradle.parallel=false \
+            -Pkotlin.daemon.jvmargs="-Xmx3g -Xms256m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC" \
+            2>&1 | tee gradle-build.log
+
+      - name: Upload Gradle diagnostic log
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: legado-s-gradle-log-${{ github.run_number }}
+          if-no-files-found: warn
+          path: gradle-build.log
 
       - name: Prepare release assets
         shell: bash
