@@ -400,7 +400,7 @@ class ReadAloudPlayerCoordinator(
                 GSON.toJson(SelectItem(voice.displayName, voice.engineId))
             }
 
-            ReadAloudVoice.ENGINE_CLOUD -> GSON.toJson(
+            ReadAloudVoice.ENGINE_CLOUD, ReadAloudVoice.ENGINE_PLUGIN -> GSON.toJson(
                 ReadAloudEngineSelection(
                     engineType = voice.engineType,
                     engineId = voice.engineId,
@@ -489,6 +489,7 @@ class ReadAloudPlayerCoordinator(
         ReadAloudVoice.ENGINE_SYSTEM -> application.getString(R.string.system_tts)
         ReadAloudVoice.ENGINE_HTTP -> "HTTP TTS"
         ReadAloudVoice.ENGINE_CLOUD -> "云端 TTS"
+        ReadAloudVoice.ENGINE_PLUGIN -> "Z·阅读插件"
         else -> engineType
     }
 
@@ -598,7 +599,7 @@ internal fun isReadAloudVoiceSelected(
     voice.engineType == ReadAloudVoice.ENGINE_HTTP ->
         voice.speakerId.isBlank() && currentEngine == voice.engineId
 
-    voice.engineType == ReadAloudVoice.ENGINE_CLOUD ->
+    voice.engineType == ReadAloudVoice.ENGINE_CLOUD || voice.engineType == ReadAloudVoice.ENGINE_PLUGIN ->
         GSON.fromJsonObject<ReadAloudEngineSelection>(currentEngine).getOrNull()?.let {
             it.engineType == voice.engineType && it.engineId == voice.engineId &&
                     it.speakerId == voice.speakerId

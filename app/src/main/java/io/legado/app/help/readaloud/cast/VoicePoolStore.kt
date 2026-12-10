@@ -211,6 +211,7 @@ object VoicePoolStore {
                     systemNames[engineId.removePrefix(SYSTEM_ENGINE_PREFIX)]
                 ReadAloudVoice.ENGINE_CLOUD -> cloudNames[engineId]
                 ReadAloudVoice.ENGINE_HTTP -> httpNames[engineId]
+                ReadAloudVoice.ENGINE_PLUGIN -> ZReadAloudPluginRegistry.manifest(engineId)?.name
                 else -> null
             }
             voice.id to (name ?: engineId)
