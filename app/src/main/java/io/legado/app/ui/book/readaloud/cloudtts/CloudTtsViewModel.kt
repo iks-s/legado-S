@@ -1267,13 +1267,6 @@ class CloudTtsViewModel(
                 GSON.toJson(ReadAloudEngineSelection(engineType, engineId, voice.speakerId, name)) to name
             }
 
-            ReadAloudVoice.ENGINE_PLUGIN -> {
-                val voice = voices.firstOrNull { it.engineType == engineType && it.engineId == engineId && it.enabled && it.available }
-                    ?: return@launch toast("请先为插件选择音色")
-                val name = ZReadAloudPluginRegistry.manifest(engineId)?.name ?: engineId
-                GSON.toJson(ReadAloudEngineSelection(engineType, engineId, voice.speakerId, name)) to name
-            }
-
             ReadAloudVoice.ENGINE_CLOUD -> {
                 val voice = voices.firstOrNull {
                     it.engineType == engineType && it.engineId == engineId && it.enabled && it.available
