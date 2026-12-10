@@ -1266,6 +1266,13 @@ class CloudTtsViewModel(
                 GSON.toJson(ReadAloudEngineSelection(engineType, engineId, voice.speakerId, name)) to name
             }
 
+            ReadAloudVoice.ENGINE_PLUGIN -> {
+                val voice = voices.firstOrNull { it.engineType == engineType && it.engineId == engineId && it.enabled && it.available }
+                    ?: return@launch toast("请先为插件选择音色")
+                val name = ZReadAloudPluginRegistry.manifest(engineId)?.name ?: engineId
+                GSON.toJson(ReadAloudEngineSelection(engineType, engineId, voice.speakerId, name)) to name
+            }
+
             ReadAloudVoice.ENGINE_CLOUD -> {
                 val voice = voices.firstOrNull {
                     it.engineType == engineType && it.engineId == engineId && it.enabled && it.available
@@ -1820,11 +1827,13 @@ internal suspend fun reconcileCustomEngineVoices(
 internal fun isRemovable(voice: ReadAloudVoice): Boolean =
     voice.managedBy == ReadAloudVoice.MANAGED_BY_USER ||
         voice.managedBy == ReadAloudVoice.MANAGED_BY_HTTP_SOURCE_CATALOG ||
-        voice.managedBy == ReadAloudVoice.MANAGED_BY_CLOUD_CUSTOM_VOICES
+        voice.managedBy == ReadAloudVoice.MANAGED_BY_CLOUD_CUSTOM_VOICES ||
+        voice.managedBy.startsWith("z_plugin:")
 
 internal fun isEditable(voice: ReadAloudVoice): Boolean =
     voice.managedBy == ReadAloudVoice.MANAGED_BY_USER ||
-        voice.managedBy == ReadAloudVoice.MANAGED_BY_CLOUD_CUSTOM_VOICES
+        voice.managedBy == ReadAloudVoice.MANAGED_BY_CLOUD_CUSTOM_VOICES ||
+        voice.managedBy.startsWith("z_plugin:")
 
 internal fun toggleAllRemovableVoices(voices: List<ReadAloudVoice>, selected: Set<String>): Set<String> {
     val candidates = voices.filter(::isRemovable).mapTo(mutableSetOf()) { it.id }
