@@ -1,8 +1,12 @@
 name: Android build
 
 on:
-  # 朗读移植完成后由维护者手动启动，避免半成品提交触发安装包构建。
+  # One-shot cloud build trigger; restored to workflow_dispatch after this push.
   workflow_dispatch:
+  push:
+    branches: [cloud-main]
+    paths:
+      - '.github/workflows/build.yml'
 permissions:
   contents: write
 
