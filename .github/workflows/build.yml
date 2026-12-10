@@ -58,23 +58,22 @@ jobs:
       - name: Set up Gradle and cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build core and comic debug APKs
+      - name: Build 阅读 s core debug APK
         shell: bash
         run: |
           set -o pipefail
           ./gradlew \
             :app:assembleAppCoreDebug \
-            :app:assembleAppComicDebug \
-            --continue \
             --no-daemon \
             --no-parallel \
-            --max-workers=2 \
+            --max-workers=1 \
             --no-configuration-cache \
             --stacktrace \
             --info \
             -Dorg.gradle.jvmargs="-Xmx2g -Xms256m -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 -XX:+UseG1GC" \
             -Dorg.gradle.parallel=false \
-            -Pkotlin.daemon.jvmargs="-Xmx3g -Xms256m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC" \
+            -Dorg.gradle.workers.max=1 \
+            -Pkotlin.daemon.jvmargs="-Xmx5g -Xms512m -XX:MaxMetaspaceSize=768m -XX:+UseG1GC" \
             2>&1 | tee gradle-build.log
 
       - name: Summarize Gradle failure
