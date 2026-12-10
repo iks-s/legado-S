@@ -37,6 +37,23 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Adapt Firebase client to independent application id
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path('app/google-services.json')
+          data = json.loads(path.read_text())
+          clients = data.get('client', [])
+          if not clients:
+              raise SystemExit('google-services.json has no client entries')
+          for client in clients:
+              info = client.setdefault('client_info', {}).setdefault('android_client_info', {})
+              info['package_name'] = 'io.legado.readings.debug'
+          path.write_text(json.dumps(data, indent=2) + '\\n')
+          PY
+
       - name: Remove Aliyun mirrors on GitHub runner
         shell: bash
         run: sed -i '/maven.aliyun.com/d' settings.gradle
