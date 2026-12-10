@@ -37,24 +37,6 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # GitHub-hosted Ubuntu runners already provide ANDROID_HOME and sdkmanager.
-      # Avoid android-actions/setup-android here: its setup step is the failure point
-      # on this repository's current runner image.
-      - name: Install required Android SDK packages
-        shell: bash
-        run: |
-          set -euxo pipefail
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/.android/sdk}}"
-          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER="$SDK_ROOT/cmdline-tools/bin/sdkmanager"
-          fi
-          test -x "$SDKMANAGER"
-          export ANDROID_HOME="$SDK_ROOT"
-          export ANDROID_SDK_ROOT="$SDK_ROOT"
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-37" "build-tools;34.0.0"
-
       - name: Remove Aliyun mirrors on GitHub runner
         shell: bash
         run: sed -i '/maven.aliyun.com/d' settings.gradle
