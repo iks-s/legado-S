@@ -7,6 +7,7 @@ import io.legado.app.data.entities.ReadAloudVoiceEntity
 import io.legado.app.data.entities.VoicePoolEntity
 import io.legado.app.data.entities.VoicePoolGroupEntity
 import io.legado.app.domain.model.readaloud.ReadAloudVoice
+import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
 import org.koin.core.context.GlobalContext
 import java.util.UUID
 

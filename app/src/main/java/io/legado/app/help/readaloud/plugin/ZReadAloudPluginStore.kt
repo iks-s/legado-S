@@ -95,10 +95,7 @@ class ZReadAloudPluginStore(
             }
         } else {
             // 独立音色 bundle 允许先入库，插件代码稍后导入；registry 保留这些音色但会标记不可执行。
-            val existing = registry.manifests().associateBy { it.id }
-            bundle.voices.groupBy { it.pluginId }.forEach { (pluginId, voices) ->
-                existing[pluginId]?.let { registry.register(it, voices) }
-            }
+            registry.registerVoices(bundle.voices)
         }
         save()
         return bundle.plugins

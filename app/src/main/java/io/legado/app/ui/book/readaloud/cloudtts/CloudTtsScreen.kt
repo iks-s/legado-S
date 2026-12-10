@@ -160,6 +160,7 @@ fun CloudTtsScreen(
                 }.onFailure { onIntent(CloudTtsIntent.ReportError(
                     "$previewPlaybackFailed\n\n${it::class.java.simpleName}: ${it.localizedMessage.orEmpty()}"
                 )) }
+                CloudTtsEffect.OpenPluginManager -> onOpenPluginManager()
                 CloudTtsEffect.OpenHttpTtsImportPicker,
                 CloudTtsEffect.OpenHttpTtsExportPicker,
                 is CloudTtsEffect.OpenHttpTtsLogin -> Unit

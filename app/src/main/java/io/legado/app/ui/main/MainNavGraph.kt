@@ -121,6 +121,8 @@ import io.legado.app.ui.book.readaloud.cloudtts.CloudTtsEffect
 import io.legado.app.ui.book.readaloud.cloudtts.CloudTtsIntent
 import io.legado.app.ui.book.readaloud.cloudtts.CloudTtsScreen
 import io.legado.app.ui.book.readaloud.cloudtts.CloudTtsViewModel
+import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerEffect
+import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerEffect
 import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerIntent
 import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerScreen
 import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerViewModel
@@ -1803,6 +1805,7 @@ fun MainActivity.mainEntryProvider(
             onIntent = viewModel::onIntent,
             effects = viewModel.effects,
             onBack = { onNavigateBack() },
+            onOpenPluginManager = { onNavigateToRoute(MainRouteZTtsPlugins) },
         )
     }
 

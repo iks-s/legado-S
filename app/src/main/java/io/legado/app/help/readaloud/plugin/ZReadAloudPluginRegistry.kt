@@ -20,6 +20,11 @@ object ZReadAloudPluginRegistry {
         pluginVoices.filter { it.pluginId == manifest.id }.forEach { voices[it.id] = it }
     }
 
+    /** 音色 bundle 可以先于插件代码导入；保留音色但在没有 manifest 时不可执行。 */
+    fun registerVoices(pluginVoices: Collection<ReadAloudPluginVoice>) {
+        pluginVoices.forEach { voices[it.id] = it }
+    }
+
     fun registerJson(manifestJson: String, voicesJson: String? = null) {
         val manifest = gson.fromJson(manifestJson, ReadAloudPluginManifest::class.java)
         val type = object : TypeToken<List<ReadAloudPluginVoice>>() {}.type
