@@ -1,18 +1,8 @@
 name: Android build
 
 on:
+  # 朗读移植完成后由维护者手动启动，避免半成品提交触发安装包构建。
   workflow_dispatch:
-  push:
-    branches: [main, cloud-main]
-    paths:
-      - '**/*.kt'
-      - '**/*.kts'
-      - '**/*.java'
-      - '**/*.xml'
-      - '**/*.gradle*'
-      - '**/*.properties'
-      - 'gradle/**'
-      - '.github/workflows/build.yml'
 permissions:
   contents: write
 
