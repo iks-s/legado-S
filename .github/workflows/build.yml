@@ -7,6 +7,9 @@ on:
     branches: [cloud-main]
     paths:
       - '.github/workflows/build.yml'
+      - 'app/src/main/java/io/legado/app/**'
+      - 'app/src/main/res/**'
+      - 'app/src/main/assets/defaultData/**'
 permissions:
   contents: write
 
