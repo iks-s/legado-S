@@ -38,11 +38,12 @@ class ZReadAloudPluginRuntime(
         require(plugin.enabled) { "TTS 插件已禁用: ${plugin.id}" }
         require(voice.enabled) { "TTS 音色已禁用: ${voice.voiceTag}" }
         val websocketFactory = ZReadAloudPluginWebSocketFactory(httpClient)
+        val processedText = ZReadAloudSpeechScriptRegistry.apply(text, "plugin:${plugin.id}", plugin.name)
         val bridge = PluginRuntimeBridge(
             httpClient = httpClient,
             plugin = plugin,
             voice = voice,
-            text = text,
+            text = processedText,
             userVars = plugin.userVars + userVars,
             loginUrl = plugin.loginUrl,
             websocketFactory = websocketFactory,

@@ -39,6 +39,26 @@ class ZReadAloudPluginStore(
         tmp.delete()
     }
 
+    fun importSpeechScriptsJson(json: String): List<ZReadAloudSpeechScript> {
+        val type = object : com.google.gson.reflect.TypeToken<List<ZReadAloudSpeechScript>>() {}.type
+        val scripts = gson.fromJson<List<ZReadAloudSpeechScript>>(json, type)
+        require(scripts.all { it.id != 0L && it.name.isNotBlank() && it.code.isNotBlank() }) {
+            "朗读脚本缺少 id、name 或 code"
+        }
+        ZReadAloudSpeechScriptRegistry.replace(scripts)
+        File(context.filesDir, "read_aloud/z_speech_scripts.json").apply {
+            parentFile?.mkdirs()
+            writeText(gson.toJson(scripts))
+        }
+        return scripts
+    }
+
+    fun loadSpeechScripts() {
+        val file = File(context.filesDir, "read_aloud/z_speech_scripts.json")
+        if (!file.exists()) return
+        runCatching { importSpeechScriptsJson(file.readText()) }
+    }
+
     fun importBytes(bytes: ByteArray): List<ReadAloudPluginManifest> {
         val json = if (bytes.size >= 2 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4b.toByte()) {
             ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->

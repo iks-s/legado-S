@@ -78,6 +78,7 @@ import io.legado.app.help.readaloud.plugin.ReadAloudPluginManifest
 import io.legado.app.help.readaloud.plugin.ReadAloudPluginVoice
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRuntime
+import io.legado.app.help.readaloud.plugin.ZReadAloudSpeechScriptRegistry
 import io.legado.app.help.readaloud.playback.httpTtsAudioCacheSourceKey
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
@@ -786,7 +787,11 @@ class HttpReadAloudService : BaseReadAloudService(),
         if (routedVoice.engineType != ReadAloudVoice.ENGINE_SYSTEM) {
             return synthesizeSingleCue(routedVoice, cue, content, chapterTitle, httpTts)
         }
-        val speakText = content.readAloudSpeechText()
+        val speakText = ZReadAloudSpeechScriptRegistry.apply(
+            content.readAloudSpeechText(),
+            "http:${httpTts.id}",
+            httpTts.name,
+        )
         if (speakText.isEmpty()) {
             createSilentSound(fileName)
             return true
@@ -1227,7 +1232,11 @@ class HttpReadAloudService : BaseReadAloudService(),
     ): Boolean {
         val sourceKey = sourceKeyForCue(routedVoice, cue, httpTts)
         val fileName = md5SpeakFileName(content, chapterTitle, sourceKey = sourceKey)
-        val speakText = content.readAloudSpeechText()
+        val speakText = ZReadAloudSpeechScriptRegistry.apply(
+            content.readAloudSpeechText(),
+            "http:${httpTts.id}",
+            httpTts.name,
+        )
         if (speakText.isEmpty()) {
             createSilentSound(fileName)
             return true

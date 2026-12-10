@@ -23,6 +23,11 @@ import splitties.init.appCtx
 object DefaultData {
 
     fun importDefaultTtsPlugins() {
+        val scripts = appCtx.assets.open("defaultData/zReadSpeechScripts.json").bufferedReader().use { it.readText() }
+        val pluginStore = io.legado.app.help.readaloud.plugin.ZReadAloudPluginStore(appCtx)
+        pluginStore.importSpeechScriptsJson(scripts)
+        val voiceConfigs = appCtx.assets.open("defaultData/zReadVoiceConfigs.json").bufferedReader().use { it.readText() }
+        pluginStore.importJson(voiceConfigs)
         val json = appCtx.assets.open("defaultData/ttsPlugins.json").bufferedReader().use { it.readText() }
         val root = GSON.fromJson(json, Map::class.java)
         val plugins = GSON.fromJson(GSON.toJson(root["plugins"]), Array<ReadAloudPluginManifest>::class.java).toList()
