@@ -1,0 +1,34 @@
+package io.legado.app.ui.book.readaloud.plugin
+
+import androidx.compose.runtime.Stable
+import io.legado.app.help.readaloud.plugin.ReadAloudPluginManifest
+import io.legado.app.help.readaloud.plugin.ReadAloudPluginVoice
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+
+@Stable
+data class ZPluginManagerUiState(
+    val loading: Boolean = false,
+    val plugins: ImmutableList<ReadAloudPluginManifest> = persistentListOf(),
+    val voices: ImmutableList<ReadAloudPluginVoice> = persistentListOf(),
+    val selectedPluginId: String? = null,
+    val editor: ReadAloudPluginManifest? = null,
+    val error: String? = null,
+)
+
+sealed interface ZPluginManagerIntent {
+    data class SelectPlugin(val id: String?) : ZPluginManagerIntent
+    data object NewPlugin : ZPluginManagerIntent
+    data class EditPlugin(val id: String) : ZPluginManagerIntent
+    data class DeletePlugin(val id: String) : ZPluginManagerIntent
+    data class ImportJson(val json: String) : ZPluginManagerIntent
+    data object ExportJson : ZPluginManagerIntent
+    data class SavePlugin(val value: ReadAloudPluginManifest) : ZPluginManagerIntent
+    data object DismissEditor : ZPluginManagerIntent
+    data object ClearError : ZPluginManagerIntent
+}
+
+sealed interface ZPluginManagerEffect {
+    data class ExportJson(val json: String) : ZPluginManagerEffect
+    data class ShowMessage(val message: String) : ZPluginManagerEffect
+}

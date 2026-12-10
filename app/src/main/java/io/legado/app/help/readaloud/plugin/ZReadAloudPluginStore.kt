@@ -36,10 +36,27 @@ class ZReadAloudPluginStore(
         tmp.delete()
     }
 
-    fun importJson(json: String) {
+    fun importJson(json: String): List<ReadAloudPluginManifest> {
         val bundle = gson.fromJson(json, Bundle::class.java)
+        require(bundle.plugins.all { it.id.isNotBlank() && it.name.isNotBlank() && it.code.isNotBlank() }) {
+            "插件清单缺少 id、name 或 code"
+        }
+        require(bundle.voices.all { it.pluginId in bundle.plugins.mapTo(hashSetOf()) { plugin -> plugin.id } }) {
+            "音色引用了不存在的插件"
+        }
         bundle.plugins.forEach { plugin ->
             registry.register(plugin, bundle.voices.filter { it.pluginId == plugin.id })
+        }
+        save()
+        return bundle.plugins
+    }
+
+    fun delete(pluginId: String) {
+        val retainedPlugins = registry.manifests().filterNot { it.id == pluginId }
+        val retainedVoices = registry.voices().filter { it.pluginId != pluginId }
+        registry.clear()
+        retainedPlugins.forEach { plugin ->
+            registry.register(plugin, retainedVoices.filter { it.pluginId == plugin.id })
         }
         save()
     }

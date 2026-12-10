@@ -121,6 +121,9 @@ import io.legado.app.ui.book.readaloud.cloudtts.CloudTtsEffect
 import io.legado.app.ui.book.readaloud.cloudtts.CloudTtsIntent
 import io.legado.app.ui.book.readaloud.cloudtts.CloudTtsScreen
 import io.legado.app.ui.book.readaloud.cloudtts.CloudTtsViewModel
+import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerIntent
+import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerScreen
+import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerViewModel
 import io.legado.app.ui.book.readaloud.morph.ReadAloudMorphState
 import io.legado.app.ui.book.readaloud.player.rememberPlayerThemeOverride
 import io.legado.app.ui.book.search.SearchIntent
@@ -1798,6 +1801,15 @@ fun MainActivity.mainEntryProvider(
             state = viewModel.uiState.collectAsStateWithLifecycle().value,
             onIntent = viewModel::onIntent,
             effects = viewModel.effects,
+            onBack = { onNavigateBack() },
+        )
+    }
+
+    entry<MainRouteZTtsPlugins> {
+        val viewModel = koinViewModel<ZPluginManagerViewModel>()
+        ZPluginManagerScreen(
+            state = viewModel.uiState.collectAsStateWithLifecycle().value,
+            onIntent = viewModel::onIntent,
             onBack = { onNavigateBack() },
         )
     }
