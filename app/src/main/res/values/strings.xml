@@ -3,6 +3,23 @@
     <string name="oxygen_ui_engine" translatable="false">OxygenX</string>
     <!--App-->
     <string name="app_name">阅读 s</string>
+    <string name="z_tts_plugins">Z·阅读 TTS 插件</string>
+    <string name="z_tts_plugin_id">插件 ID</string>
+    <string name="z_tts_plugin_name">名称</string>
+    <string name="z_tts_plugin_author">作者</string>
+    <string name="z_tts_plugin_version">版本</string>
+    <string name="z_tts_plugin_description">说明</string>
+    <string name="z_tts_plugin_login_url">登录页 URL</string>
+    <string name="z_tts_plugin_code">PluginJS JavaScript</string>
+    <string name="z_tts_plugin_new">新建插件</string>
+    <string name="z_tts_plugin_import">导入插件</string>
+    <string name="z_tts_plugin_export">导出插件</string>
+    <string name="z_tts_plugin_edit">编辑</string>
+    <string name="z_tts_plugin_delete">删除</string>
+    <string name="z_tts_plugin_save">保存插件</string>
+    <string name="z_tts_plugin_cancel">取消编辑</string>
+    <string name="z_tts_plugin_error">错误：%1$s</string>
+    <string name="z_tts_plugin_var">变量：%1$s</string>
     <string name="app_name_a">Legado·A</string>
     <string name="receiving_shared_label">Legado·search</string>
     <string name="tip_perm_request_storage">Legado needs storage access to find and read books. Please go "App Settings" to allow "Storage Permission".</string>

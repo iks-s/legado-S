@@ -20,15 +20,23 @@ sealed interface ZPluginManagerIntent {
     data class SelectPlugin(val id: String?) : ZPluginManagerIntent
     data object NewPlugin : ZPluginManagerIntent
     data class EditPlugin(val id: String) : ZPluginManagerIntent
+    data class OpenLogin(val id: String) : ZPluginManagerIntent
     data class DeletePlugin(val id: String) : ZPluginManagerIntent
     data class ImportJson(val json: String) : ZPluginManagerIntent
     data object ExportJson : ZPluginManagerIntent
+    data object ImportFile : ZPluginManagerIntent
+    data class ImportFileSelected(val uri: android.net.Uri) : ZPluginManagerIntent
+    data class ExportFileSelected(val uri: android.net.Uri) : ZPluginManagerIntent
     data class SavePlugin(val value: ReadAloudPluginManifest) : ZPluginManagerIntent
+    data class UpdateEditor(val value: ReadAloudPluginManifest) : ZPluginManagerIntent
     data object DismissEditor : ZPluginManagerIntent
     data object ClearError : ZPluginManagerIntent
 }
 
 sealed interface ZPluginManagerEffect {
+    data class OpenLogin(val url: String) : ZPluginManagerEffect
     data class ExportJson(val json: String) : ZPluginManagerEffect
+    data object OpenImportPicker : ZPluginManagerEffect
+    data class OpenExportPicker(val suggestedName: String) : ZPluginManagerEffect
     data class ShowMessage(val message: String) : ZPluginManagerEffect
 }

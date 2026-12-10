@@ -2,10 +2,14 @@ package io.legado.app.help.readaloud.plugin
 
 import android.util.Base64
 import com.script.rhino.RhinoScriptEngine
+import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+import splitties.init.appCtx
 import java.io.File
 import java.security.MessageDigest
 import java.util.UUID
@@ -37,6 +41,8 @@ class ZReadAloudPluginRuntime(
             voice = voice,
             text = text,
             userVars = plugin.userVars + userVars,
+            loginUrl = plugin.loginUrl,
+            websocketFactory = websocketFactory,
         )
         val requestJson = """
             {"text":${json(text)},"locale":${json(voice.locale)},"voice":${json(voice.voice)},
@@ -116,7 +122,14 @@ class PluginRuntimeBridge(
     voice: ReadAloudPluginVoice,
     text: String,
     userVars: Map<String, String>,
+    val loginUrl: String,
+    val websocketFactory: ZReadAloudPluginWebSocketFactory,
 ) {
+    val websocket: ZReadAloudPluginWebSocketFactory get() = websocketFactory
+    private val voiceData: Map<String, String> = runCatching {
+        JsonParser.parseString(voice.dataJson).asJsonObject.entrySet()
+            .associate { it.key to it.value.toString() }
+    }.getOrDefault(emptyMap())
     val tts = PluginTtsState(
         text = text,
         locale = voice.locale,
@@ -126,15 +139,39 @@ class PluginRuntimeBridge(
         volume = voice.volume,
         pitch = voice.pitch,
         userVars = userVars,
-        data = mapOf("voiceTag" to voice.voiceTag, "displayName" to voice.displayName),
+        defVars = plugin.defVars,
+        data = mapOf(
+            "voiceTag" to voice.voiceTag,
+            "displayName" to voice.displayName,
+            "roleName" to voice.displayName,
+            "emotion" to voiceData["emotion"].orEmpty(),
+            "sampleRate" to voiceData["sampleRate"].orEmpty(),
+            "method" to plugin.method,
+            "urlTemplate" to plugin.urlTemplate,
+            "headersText" to plugin.headersText,
+            "bodyTemplate" to plugin.bodyTemplate,
+            "responseAudioPath" to plugin.responseAudioPath,
+        ) + voiceData + plugin.defVars.mapKeys { "def:${it.key}" },
     )
     val audioCallback = PluginAudioCallback()
-    val fs = PluginFileFacade()
+    val fs = PluginFileFacade(plugin.id)
     val http = PluginHttpFacade(httpClient)
     val logger = PluginLogger()
     val buffer = PluginBufferFacade()
+    val userVars: Map<String, String> get() = tts.userVars
+    val defVars: Map<String, String> get() = tts.defVars
+    val context: android.content.Context get() = appCtx
 
+    fun getTts(): PluginTtsState = tts
+    fun getUserVars(): Map<String, String> = userVars
+    fun getDefVars(): Map<String, String> = defVars
+    fun getFs(): PluginFileFacade = fs
+    fun getHttp(): PluginHttpFacade = http
+    fun getContext(): android.content.Context = context
     fun getAudioSampleRate(): Int = ReadAloudPluginAudio.DEFAULT_SAMPLE_RATE
+    fun httpGetString(url: String, headers: Map<String, String> = emptyMap()): String = http.getString(url, headers)
+    fun httpGetBytes(url: String, headers: Map<String, String> = emptyMap()): ByteArray = http.getBytes(url, headers)
+    fun httpPost(url: String, body: String = "", headers: Map<String, String> = emptyMap()): String = http.post(url, body, headers)
     fun randomUUID(): String = UUID.randomUUID().toString()
     fun md5Encode(value: String): String = digest(value, "MD5")
     fun md5Encode16(value: String): String = md5Encode(value).substring(8, 24)
@@ -156,6 +193,7 @@ data class PluginTtsState(
     val volume: Float,
     val pitch: Int,
     val userVars: Map<String, String>,
+    val defVars: Map<String, String>,
     val data: Map<String, String>,
     val sampleRate: Int = ReadAloudPluginAudio.DEFAULT_SAMPLE_RATE,
     val format: String = "audio/wav",
@@ -168,14 +206,22 @@ class PluginHttpFacade(private val client: OkHttpClient) {
     fun getBytes(url: String, headers: Map<String, String> = emptyMap()): ByteArray =
         get(url, headers).use { it.body?.bytes() ?: ByteArray(0) }
 
+    fun post(url: String, body: String, headers: Map<String, String> = emptyMap()): String {
+        val requestBody = body.toRequestBody("application/json; charset=utf-8".toMediaType())
+        val request = Request.Builder().url(url).post(requestBody).apply {
+            headers.forEach { (key, value) -> header(key, value) }
+        }.build()
+        return client.newCall(request).execute().use { it.body?.string().orEmpty() }
+    }
+
     fun get(url: String, headers: Map<String, String> = emptyMap()): okhttp3.Response =
         client.newCall(Request.Builder().url(url).apply {
             headers.forEach { (key, value) -> header(key, value) }
         }.build()).execute()
 }
 
-class PluginFileFacade {
-    private val root = File(System.getProperty("java.io.tmpdir"), "legado-read-aloud-plugin")
+class PluginFileFacade(pluginId: String = "default") {
+    private val root = File(appCtx.filesDir, "jread_voice_engine/plugin_files/${pluginId.replace(Regex("[^A-Za-z0-9._-]"), "_")}")
         .apply { mkdirs() }
 
     fun exists(name: String): Boolean = safe(name).exists()

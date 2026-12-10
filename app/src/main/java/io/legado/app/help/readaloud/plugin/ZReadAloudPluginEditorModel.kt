@@ -36,8 +36,17 @@ fun ReadAloudPluginManifest.toEditorState(): ZReadAloudPluginEditorState =
         description = description,
         version = version,
         code = code,
-        variables = userVars.map { (key, value) ->
-            ZReadAloudPluginVariable(key = key, defaultValue = value, value = value)
+        variables = (variables.keys + userVars.keys).distinct().map { key ->
+            val definition = variables[key]
+            val value = userVars[key] ?: definition?.defaultValue.orEmpty()
+            ZReadAloudPluginVariable(
+                key = key,
+                label = definition?.label?.ifBlank { key } ?: key,
+                hint = definition?.hint.orEmpty(),
+                defaultValue = definition?.defaultValue.orEmpty(),
+                secret = definition?.secret ?: false,
+                value = value,
+            )
         },
     )
 
@@ -50,4 +59,8 @@ fun ZReadAloudPluginEditorState.toManifest(): ReadAloudPluginManifest =
         version = version.trim(),
         code = code,
         userVars = variables.associate { it.key.trim() to it.value },
+        variableHints = variables.associate { it.key.trim() to it.hint },
+        variables = variables.associate { it.key.trim() to ReadAloudPluginVariableSpec(it.label, it.hint, it.defaultValue, it.secret) },
+        loginUrl = loginUrl.trim(),
+        method = "GET",
     )

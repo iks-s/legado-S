@@ -106,6 +106,7 @@ fun CloudTtsScreen(
     onIntent: (CloudTtsIntent) -> Unit,
     effects: Flow<CloudTtsEffect>,
     onBack: () -> Unit,
+    onOpenPluginManager: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
@@ -212,6 +213,10 @@ fun CloudTtsScreen(
                                             id = "clear_tts_cache",
                                             label = stringResource(R.string.clear_cache),
                                         ),
+                                         AppAction(
+                                             id = "manage_z_plugins",
+                                             label = stringResource(R.string.z_tts_plugins),
+                                         ),
                                     ),
                                 ),
                             ),
@@ -221,6 +226,7 @@ fun CloudTtsScreen(
                                     "export_tts_file" -> onIntent(CloudTtsIntent.ExportHttpTtsFile)
                                     "copy_tts_url" -> onIntent(CloudTtsIntent.ExportHttpTtsUrl)
                                     "clear_tts_cache" -> onIntent(CloudTtsIntent.ClearTtsCache)
+                                    "manage_z_plugins" -> onIntent(CloudTtsIntent.ManageZPlugins)
                                 }
                             },
                         ) {

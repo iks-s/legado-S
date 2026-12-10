@@ -149,6 +149,7 @@ data class TtsVoicePresetEditorUi(
 sealed interface CloudTtsIntent {
     data class SelectTab(val tab: CloudTtsTab) : CloudTtsIntent
     data class SetBookContext(val bookUrl: String?) : CloudTtsIntent
+    data object ManageZPlugins : CloudTtsIntent
     data object AddEngine : CloudTtsIntent
     data object AddVoice : CloudTtsIntent
     data class AddVoiceForEngine(val engineType: String, val engineId: String) : CloudTtsIntent
@@ -216,6 +217,7 @@ sealed interface CloudTtsIntent {
 }
 
 sealed interface CloudTtsEffect {
+    data object OpenPluginManager : CloudTtsEffect
     data class ShowToast(val message: String) : CloudTtsEffect
     data class PlayPreview(val path: String) : CloudTtsEffect
     data class CopyText(val text: String, val message: String) : CloudTtsEffect

@@ -1,6 +1,23 @@
 <resources>
     <!--App-->
-    <string name="app_name">閱讀</string>
+    <string name="app_name">閱讀 s</string>
+    <string name="z_tts_plugins">Z·閱讀 TTS 插件</string>
+    <string name="z_tts_plugin_id">插件 ID</string>
+    <string name="z_tts_plugin_name">名稱</string>
+    <string name="z_tts_plugin_author">作者</string>
+    <string name="z_tts_plugin_version">版本</string>
+    <string name="z_tts_plugin_description">說明</string>
+    <string name="z_tts_plugin_login_url">登入頁 URL</string>
+    <string name="z_tts_plugin_code">PluginJS JavaScript</string>
+    <string name="z_tts_plugin_new">新增插件</string>
+    <string name="z_tts_plugin_import">匯入插件</string>
+    <string name="z_tts_plugin_export">匯出插件</string>
+    <string name="z_tts_plugin_edit">編輯</string>
+    <string name="z_tts_plugin_delete">刪除</string>
+    <string name="z_tts_plugin_save">儲存插件</string>
+    <string name="z_tts_plugin_cancel">取消編輯</string>
+    <string name="z_tts_plugin_error">錯誤：%1$s</string>
+    <string name="z_tts_plugin_var">變數：%1$s</string>
     <string name="app_name_a">閱讀·A</string>
     <string name="receiving_shared_label">閱讀·搜尋</string>
     <string name="tip_perm_request_storage">閱讀需要存取記憶卡權限，請前往「設定」—「應用程式權限」—打開所需權限</string>

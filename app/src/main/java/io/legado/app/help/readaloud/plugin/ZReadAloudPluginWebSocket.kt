@@ -8,6 +8,10 @@ import okhttp3.WebSocketListener
 import okio.ByteString
 import org.mozilla.javascript.Function
 import org.mozilla.javascript.Context
+import org.mozilla.javascript.NativeObject
+import org.mozilla.javascript.Scriptable
+import org.mozilla.javascript.ScriptableObject
+import org.mozilla.javascript.Scriptable
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
@@ -21,8 +25,19 @@ class ZReadAloudPluginWebSocketFactory(
 ) {
     private val sockets = ConcurrentHashMap.newKeySet<ZReadAloudPluginWebSocket>()
 
-    fun create(url: String, headers: Map<String, String> = emptyMap()): ZReadAloudPluginWebSocket =
-        ZReadAloudPluginWebSocket(client, url, headers).also(sockets::add)
+    fun create(url: String, headers: Any? = null): ZReadAloudPluginWebSocket =
+        ZReadAloudPluginWebSocket(client, url, headers.toHeaders()).also(sockets::add)
+
+    private fun Any?.toHeaders(): Map<String, String> = when (this) {
+        is Map<*, *> -> entries.mapNotNull { (key, value) ->
+            if (key == null || value == null) null else key.toString() to value.toString()
+        }.toMap()
+        is NativeObject -> ids.mapNotNull { key ->
+            val value = get(key.toString(), this)
+            if (value == null) null else key.toString() to value.toString()
+        }.toMap()
+        else -> emptyMap()
+    }
 
     fun cancelAll() {
         sockets.forEach { it.cancel() }
@@ -97,6 +112,13 @@ class ZReadAloudPluginWebSocket(
         return when (data) {
             is String -> ws.send(data)
             is ByteArray -> ws.send(ByteString.of(*data))
+            is Scriptable -> runCatching {
+                val length = (ScriptableObject.getProperty(data, "length") as Number).toInt()
+                val payload = ByteArray(length) { index ->
+                    (ScriptableObject.getProperty(data, index) as Number).toInt().toByte()
+                }
+                ws.send(ByteString.of(*payload))
+            }.getOrDefault(false)
             else -> false
         }
     }

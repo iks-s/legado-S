@@ -782,6 +782,7 @@ val appModule = module {
         )
     }
     viewModelOf(::CloudTtsViewModel)
+    viewModelOf(::ZPluginManagerViewModel)
     viewModelOf(::TtsCacheViewModel)
     singleOf(::ReadAloudPlayerCoordinator)
     /**

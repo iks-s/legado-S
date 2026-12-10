@@ -1781,6 +1781,7 @@ fun MainActivity.mainEntryProvider(
         LaunchedEffect(viewModel) {
             viewModel.effects.collectLatest { effect ->
                 when (effect) {
+                    CloudTtsEffect.OpenPluginManager -> onNavigateToRoute(MainRouteZTtsPlugins)
                     CloudTtsEffect.OpenHttpTtsImportPicker -> importLauncher.launch(
                         arrayOf("application/json", "text/plain")
                     )
@@ -1807,6 +1808,23 @@ fun MainActivity.mainEntryProvider(
 
     entry<MainRouteZTtsPlugins> {
         val viewModel = koinViewModel<ZPluginManagerViewModel>()
+        val importLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocument()
+        ) { uri -> uri?.let { viewModel.onIntent(ZPluginManagerIntent.ImportFileSelected(it)) } }
+        val exportLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("application/json")
+        ) { uri -> uri?.let { viewModel.onIntent(ZPluginManagerIntent.ExportFileSelected(it)) } }
+        LaunchedEffect(viewModel) {
+            viewModel.effects.collectLatest { effect ->
+                when (effect) {
+                    is ZPluginManagerEffect.OpenLogin -> onNavigateToRoute(MainRouteWebView(title = "TTS 插件登录", url = effect.url))
+                    ZPluginManagerEffect.OpenImportPicker -> importLauncher.launch(arrayOf("application/json", "application/zip", "text/plain"))
+                    is ZPluginManagerEffect.OpenExportPicker -> exportLauncher.launch(effect.suggestedName)
+                    is ZPluginManagerEffect.ShowMessage -> Unit
+                    is ZPluginManagerEffect.ExportJson -> Unit
+                }
+            }
+        }
         ZPluginManagerScreen(
             state = viewModel.uiState.collectAsStateWithLifecycle().value,
             onIntent = viewModel::onIntent,

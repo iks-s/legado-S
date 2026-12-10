@@ -6,6 +6,13 @@ package io.legado.app.help.readaloud.plugin
  * 插件本身可以来自 JSON/压缩包；模型不暴露 Context、Room 或 JavaScript 对象，
  * 这样后续可在现有声音池和 Room 之间增加适配，而不改变播放器协议。
  */
+data class ReadAloudPluginVariableSpec(
+    val label: String = "",
+    val hint: String = "",
+    val defaultValue: String = "",
+    val secret: Boolean = false,
+)
+
 data class ReadAloudPluginManifest(
     val id: String,
     val name: String,
@@ -14,10 +21,19 @@ data class ReadAloudPluginManifest(
     val version: String = "",
     val code: String,
     val userVars: Map<String, String> = emptyMap(),
+    val variableHints: Map<String, String> = emptyMap(),
+    val variables: Map<String, ReadAloudPluginVariableSpec> = emptyMap(),
+    val loginUrl: String = "",
     val enabled: Boolean = true,
     val defaultSpeed: Float = 1f,
     val defaultVolume: Float = 1f,
     val defaultPitch: Int = 0,
+    val method: String = "GET",
+    val urlTemplate: String = "",
+    val headersText: String = "",
+    val bodyTemplate: String = "",
+    val responseAudioPath: String = "",
+    val defVars: Map<String, String> = emptyMap(),
 )
 
 data class ReadAloudPluginVoice(
@@ -32,6 +48,7 @@ data class ReadAloudPluginVoice(
     val volume: Float = 1f,
     val pitch: Int = 0,
     val groupName: String = "",
+    val dataJson: String = "{}",
 )
 
 data class ReadAloudPluginRequest(
