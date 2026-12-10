@@ -40,19 +40,13 @@ jobs:
       - name: Adapt Firebase client to independent application id
         shell: bash
         run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          path = Path('app/google-services.json')
-          data = json.loads(path.read_text())
-          clients = data.get('client', [])
-          if not clients:
-              raise SystemExit('google-services.json has no client entries')
-          for client in clients:
-              info = client.setdefault('client_info', {}).setdefault('android_client_info', {})
-              info['package_name'] = 'io.legado.readings.debug'
-          path.write_text(json.dumps(data, indent=2) + "\n")
-          PY
+          # Preserve the checked-in JSON structure and only replace the two
+          # package identifiers used by the original application and debug variant.
+          sed -i \
+            -e 's/io\\.legato\\.kazusa\\.debug/io.legado.readings.debug/g' \
+            -e 's/io\\.legato\\.kazusa/io.legado.readings.debug/g' \
+            app/google-services.json
+          python3 -m json.tool app/google-services.json >/dev/null
 
       - name: Remove Aliyun mirrors on GitHub runner
         shell: bash
