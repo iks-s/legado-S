@@ -88,9 +88,17 @@ class ZReadAloudPluginStore(
         require(bundle.plugins.all { it.id.isNotBlank() && it.name.isNotBlank() && it.code.isNotBlank() }) {
             "插件清单缺少 id、name 或 code"
         }
-        require(bundle.voices.all { it.pluginId in pluginIds }) { "音色引用了不存在的插件" }
-        bundle.plugins.forEach { plugin ->
-            registry.register(plugin, bundle.voices.filter { it.pluginId == plugin.id })
+        if (bundle.plugins.isNotEmpty()) {
+            require(bundle.voices.all { it.pluginId in pluginIds }) { "音色引用了不存在的插件" }
+            bundle.plugins.forEach { plugin ->
+                registry.register(plugin, bundle.voices.filter { it.pluginId == plugin.id })
+            }
+        } else {
+            // 独立音色 bundle 允许先入库，插件代码稍后导入；registry 保留这些音色但会标记不可执行。
+            val existing = registry.manifests().associateBy { it.id }
+            bundle.voices.groupBy { it.pluginId }.forEach { (pluginId, voices) ->
+                existing[pluginId]?.let { registry.register(it, voices) }
+            }
         }
         save()
         return bundle.plugins
