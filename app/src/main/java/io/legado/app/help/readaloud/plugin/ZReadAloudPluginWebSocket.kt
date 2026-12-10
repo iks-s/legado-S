@@ -11,7 +11,6 @@ import org.mozilla.javascript.Context
 import org.mozilla.javascript.NativeObject
 import org.mozilla.javascript.Scriptable
 import org.mozilla.javascript.ScriptableObject
-import org.mozilla.javascript.Scriptable
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
