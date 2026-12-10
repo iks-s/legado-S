@@ -1,7 +1,6 @@
 package io.legado.app.help.readaloud.plugin
 
 import android.util.Base64
-import com.script.ScriptBindings
 import com.script.rhino.RhinoScriptEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,15 +34,6 @@ class ZReadAloudPluginRuntime(
             text = text,
             userVars = plugin.userVars + userVars,
         )
-        val source = ScriptBindings().apply {
-            this["ttsrv"] = bridge
-            this["fs"] = bridge.fs
-            this["http"] = bridge.http
-            this["__jreadCtx"] = bridge
-            this["console"] = bridge.logger
-            this["logger"] = bridge.logger
-            this["Buffer"] = bridge.buffer
-        }
         val requestJson = """
             {"text":${json(text)},"locale":${json(voice.locale)},"voice":${json(voice.voice)},
              "rate":${voice.speed},"speed":${voice.speed},"volume":${voice.volume},"pitch":${voice.pitch},
@@ -62,7 +52,15 @@ class ZReadAloudPluginRuntime(
               throw new Error('PluginJS.getAudio missing; getAudioV2 requires streaming bridge');
             })()
         """.trimIndent()
-        val result = RhinoScriptEngine.eval(script, source)
+        val result = RhinoScriptEngine.eval(script) {
+            this["ttsrv"] = bridge
+            this["fs"] = bridge.fs
+            this["http"] = bridge.http
+            this["__jreadCtx"] = bridge
+            this["console"] = bridge.logger
+            this["logger"] = bridge.logger
+            this["Buffer"] = bridge.buffer
+        }
         val bytes = toBytes(result, bridge)
             ?: throw IllegalStateException("插件未返回可播放音频: ${plugin.name}/${voice.voiceTag}")
         ReadAloudPluginAudio(

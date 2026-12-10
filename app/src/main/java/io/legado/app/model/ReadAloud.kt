@@ -142,7 +142,9 @@ object ReadAloud {
             ?.let { selection ->
                 if (selection.engineType == ReadAloudVoice.ENGINE_PLUGIN &&
                     !ZReadAloudPluginRegistry.isExecutable(selection.engineId, selection.speakerId)
-                ) return@let
+                ) {
+                    return@let
+                }
                 coordinatorDefaultEngineType = selection.engineType
                 coordinatorDefaultEngineId = selection.engineId
                 coordinatorDefaultSpeakerId = selection.speakerId
