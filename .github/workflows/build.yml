@@ -3,7 +3,7 @@ name: Android build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, cloud-main]
     paths:
       - '**/*.kt'
       - '**/*.kts'
@@ -46,6 +46,10 @@ jobs:
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-37" "build-tools;34.0.0"
 
+      - name: Remove Aliyun mirrors on GitHub runner
+        shell: bash
+        run: sed -i '/maven.aliyun.com/d' settings.gradle
+
       - name: Set up Gradle and cache
         uses: gradle/actions/setup-gradle@v4
 
@@ -73,6 +77,12 @@ jobs:
             cp "$apk" "release-assets/$(basename "$apk")"
           done < <(find app/build/outputs/apk -type f -name '*.apk' -print)
           test -n "$(find release-assets -type f -name '*.apk' -print -quit)"
+
+      - name: Upload debug APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: legado-s-debug-apks-${{ github.run_number }}
+          path: release-assets/*.apk
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
