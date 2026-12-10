@@ -43,8 +43,8 @@ jobs:
           # Preserve the checked-in JSON structure and only replace the two
           # package identifiers used by the original application and debug variant.
           sed -i \
-            -e 's/io\\.legato\\.kazusa\\.debug/io.legado.readings.debug/g' \
-            -e 's/io\\.legato\\.kazusa/io.legado.readings.debug/g' \
+            -e 's/io\.legato\.kazusa\.debug/io.legado.readings.debug/g' \
+            -e 's/io\.legato\.kazusa/io.legado.readings.debug/g' \
             app/google-services.json
           python3 -m json.tool app/google-services.json >/dev/null
 
