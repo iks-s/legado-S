@@ -1,7 +1,7 @@
 name: Android build
 
 on:
-  # One-shot cloud build trigger; restored to workflow_dispatch after this push.
+  # One-shot cloud build trigger for completed Z·阅读朗读 migration.
   workflow_dispatch:
   push:
     branches: [cloud-main]
