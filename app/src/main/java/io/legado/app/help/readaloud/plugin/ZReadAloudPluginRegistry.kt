@@ -16,7 +16,9 @@ object ZReadAloudPluginRegistry {
 
     fun register(manifest: ReadAloudPluginManifest, pluginVoices: Collection<ReadAloudPluginVoice>) {
         manifests[manifest.id] = manifest
-        voices.entries.removeIf { it.value.pluginId == manifest.id }
+        if (pluginVoices.isNotEmpty()) {
+            voices.entries.removeIf { it.value.pluginId == manifest.id }
+        }
         pluginVoices.filter { it.pluginId == manifest.id }.forEach { voices[it.id] = it }
     }
 

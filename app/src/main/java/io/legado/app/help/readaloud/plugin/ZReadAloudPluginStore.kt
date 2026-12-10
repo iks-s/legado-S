@@ -84,19 +84,15 @@ class ZReadAloudPluginStore(
                 Bundle(registry.manifests(), parseZVoiceConfigs(root))
             else -> gson.fromJson(json, Bundle::class.java)
         }
-        val pluginIds = bundle.plugins.mapTo(hashSetOf()) { it.id }
         require(bundle.plugins.all { it.id.isNotBlank() && it.name.isNotBlank() && it.code.isNotBlank() }) {
             "插件清单缺少 id、name 或 code"
         }
-        if (bundle.plugins.isNotEmpty()) {
-            require(bundle.voices.all { it.pluginId in pluginIds }) { "音色引用了不存在的插件" }
-            bundle.plugins.forEach { plugin ->
-                registry.register(plugin, bundle.voices.filter { it.pluginId == plugin.id })
-            }
-        } else {
-            // 独立音色 bundle 允许先入库，插件代码稍后导入；registry 保留这些音色但会标记不可执行。
-            registry.registerVoices(bundle.voices)
+        // 插件代码和音色 bundle 可以分开导入；未知 pluginId 的音色保留但不可执行，
+        // 后续导入对应插件后会自动变为可用。
+        bundle.plugins.forEach { plugin ->
+            registry.register(plugin, bundle.voices.filter { it.pluginId == plugin.id })
         }
+        registry.registerVoices(bundle.voices)
         save()
         return bundle.plugins
     }
