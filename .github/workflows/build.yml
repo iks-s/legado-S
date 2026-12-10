@@ -1,7 +1,7 @@
 name: Android build
 
 on:
-  # One-shot cloud build trigger for completed Z·阅读朗读 migration (compile retry).
+  # One-shot cloud build trigger for final Kotlin bridge fixes.
   workflow_dispatch:
   push:
     branches: [cloud-main]
