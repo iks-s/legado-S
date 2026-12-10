@@ -44,13 +44,9 @@ class ZReadAloudPluginRuntime(
             loginUrl = plugin.loginUrl,
             websocketFactory = websocketFactory,
         )
-        val requestJson = """
-            {"text":${json(text)},"locale":${json(voice.locale)},"voice":${json(voice.voice)},
-             "rate":${voice.speed},"speed":${voice.speed},"volume":${voice.volume},"pitch":${voice.pitch},
-             "data":${json(voice.voiceTag)}}
-        """.trimIndent()
         val code = plugin.code.removePrefix("@js:").trimIndent()
         val script = """
+            ${webSocketCompatShim()}
             $code
             ;(function(){
               if (typeof PluginJS === 'undefined') throw new Error('PluginJS missing');
@@ -100,20 +96,47 @@ class ZReadAloudPluginRuntime(
         else -> runCatching { bridge.buffer.toBytes(value) }.getOrNull()
     }
 
-    private fun json(value: String): String = buildString {
-        append('"')
-        value.forEach { char ->
-            when (char) {
-                '\\' -> append("\\\\")
-                '"' -> append("\\\"")
-                '\n' -> append("\\n")
-                '\r' -> append("\\r")
-                '\t' -> append("\\t")
-                else -> append(char)
+    private fun webSocketCompatShim(): String = """
+        (function(root) {
+          if (typeof root.WebSocket !== 'undefined' || !root.__jreadWebsocketFactory) return;
+          function ZWebSocket(url, protocolsOrHeaders) {
+            var self = this;
+            var headers = protocolsOrHeaders && typeof protocolsOrHeaders === 'object' && !Array.isArray(protocolsOrHeaders)
+              ? protocolsOrHeaders : null;
+            this.CONNECTING = 0; this.OPEN = 1; this.CLOSING = 2; this.CLOSED = 3;
+            this.readyState = this.CONNECTING;
+            this.binaryType = 'arraybuffer';
+            this.onopen = this.onmessage = this.onerror = this.onclose = null;
+            this._listeners = {};
+            this._native = root.__jreadWebsocketFactory.create(String(url), headers);
+            function dispatch(name, data) {
+              self.readyState = self._native.getReadyState();
+              var event = {type:name, data:data, target:self, currentTarget:self};
+              var handler = self['on' + name];
+              if (typeof handler === 'function') handler(event);
+              (self._listeners[name] || []).slice().forEach(function(listener) { listener(event); });
             }
-        }
-        append('"')
-    }
+            ['open','message','text','binary','bytes','closing','close','closed','error','failure'].forEach(function(name) {
+              self._native.on(name, function(data, reason) {
+                if (name === 'text' || name === 'binary' || name === 'bytes') return;
+                if (name === 'closed' || name === 'failure') return;
+                dispatch(name, name === 'message' ? data : {data:data, reason:reason});
+              });
+            });
+            this.send = function(value) { return this._native.send(value); };
+            this.close = function(code, reason) { this.readyState=this.CLOSING; return this._native.close(code || 1000, reason || 'client close'); };
+            this.addEventListener = function(name, listener) {
+              name=String(name).toLowerCase(); (this._listeners[name] || (this._listeners[name]=[])).push(listener);
+            };
+            this.removeEventListener = function(name, listener) {
+              var list=this._listeners[String(name).toLowerCase()] || []; var index=list.indexOf(listener); if(index>=0) list.splice(index,1);
+            };
+          }
+          ZWebSocket.CONNECTING=0; ZWebSocket.OPEN=1; ZWebSocket.CLOSING=2; ZWebSocket.CLOSED=3;
+          root.WebSocket=ZWebSocket;
+        })(typeof globalThis !== 'undefined' ? globalThis : this);
+    """.trimIndent()
+
 }
 
 class PluginRuntimeBridge(
