@@ -26,6 +26,8 @@ object ZReadAloudPluginRegistry {
         register(manifest, pluginVoices)
     }
 
+    fun manifests(): List<ReadAloudPluginManifest> = manifests.values.toList()
+    fun voices(): List<ReadAloudPluginVoice> = voices.values.toList()
     fun manifest(id: String): ReadAloudPluginManifest? = manifests[id]
     fun voice(id: String): ReadAloudPluginVoice? = voices[id]
     fun voice(pluginId: String, voiceTag: String): ReadAloudPluginVoice? =

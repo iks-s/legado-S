@@ -1,0 +1,31 @@
+package io.legado.app.help.readaloud.plugin
+
+import io.legado.app.domain.model.readaloud.ReadAloudVoice
+import io.legado.app.domain.model.readaloud.VoiceCatalogEntry
+import io.legado.app.domain.usecase.SyncReadAloudVoicesUseCase
+
+/** 把 Z 插件目录映射到 MD3 既有声音池和角色绑定模型。 */
+class ZReadAloudPluginVoiceSync(
+    private val syncVoices: SyncReadAloudVoicesUseCase,
+) {
+    suspend fun sync(): Unit {
+        val entries = ZReadAloudPluginRegistry.voices().map { voice ->
+            VoiceCatalogEntry(
+                engineType = ReadAloudVoice.ENGINE_PLUGIN,
+                engineId = voice.pluginId,
+                speakerId = voice.voiceTag,
+                displayName = voice.displayName,
+                traitsJson = "[{\"locale\":${quote(voice.locale)},\"voice\":${quote(voice.voice)}}]",
+                managedBy = "z_plugin:${voice.pluginId}",
+            )
+        }
+        syncVoices(
+            entries = entries,
+            managedSources = ZReadAloudPluginRegistry.manifests().mapTo(hashSetOf()) { "z_plugin:${it.id}" },
+            removeMissingEngineTypes = setOf(ReadAloudVoice.ENGINE_PLUGIN),
+            managedScope = { it.engineType == ReadAloudVoice.ENGINE_PLUGIN },
+        )
+    }
+
+    private fun quote(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+}
