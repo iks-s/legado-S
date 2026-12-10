@@ -63,6 +63,20 @@ jobs:
             -Pkotlin.daemon.jvmargs="-Xmx3g -Xms256m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC" \
             2>&1 | tee gradle-build.log
 
+      - name: Summarize Gradle failure
+        if: ${{ failure() }}
+        shell: bash
+        run: |
+          {
+            echo '## Gradle failure summary'
+            echo '```text'
+            grep -n -E 'What went wrong|FAILURE|e: |error:|Could not|Unresolved|Compilation error' gradle-build.log | tail -120 || true
+            echo '--- tail ---'
+            tail -160 gradle-build.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -n -E 'What went wrong|FAILURE|e: |error:|Could not|Unresolved|Compilation error' gradle-build.log | tail -120 || true
+
       - name: Upload Gradle diagnostic log
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
