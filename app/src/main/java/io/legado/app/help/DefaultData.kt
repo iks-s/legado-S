@@ -27,12 +27,15 @@ object DefaultData {
             pluginStore.importSpeechScriptsJson(scripts)
         }
         val fishPluginId = "zread.fishaudio.free.dynamic.zh.20260829"
-        if (io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry.manifest(fishPluginId) == null) {
-            val pluginBundle = appCtx.assets.open("defaultData/zReadPluginBundle.json").bufferedReader().use { it.readText() }
+        val pluginBundle = appCtx.assets.open("defaultData/zReadPluginBundle.json").bufferedReader().use { it.readText() }
+        if (io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry.manifests().isEmpty()) {
             pluginStore.importJson(pluginBundle)
-            val fishPlugin = appCtx.assets.open("defaultData/zReadFishPlugin.json").bufferedReader().use { it.readText() }
-            pluginStore.importJson(fishPlugin)
         }
+        // Always refresh the built-in FishAudio implementation so an older installed manifest
+        // cannot keep the previous top-level-return script after an app upgrade. User variables
+        // are merged by the registry and remain intact.
+        val fishPlugin = appCtx.assets.open("defaultData/zReadFishPlugin.json").bufferedReader().use { it.readText() }
+        pluginStore.importJson(fishPlugin)
         if (!io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry.hasVoices(fishPluginId)) {
             val fishConfigs = appCtx.assets.open("defaultData/zReadFishVoiceConfigs.json").bufferedReader().use { it.readText() }
             pluginStore.importJson(fishConfigs)
