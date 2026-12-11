@@ -17,6 +17,7 @@ import io.legado.app.ui.widget.components.topbar.TopBarNavigationButton
 
 @Composable
 fun ZReadAloudSettingsScreen(
+    modifier: Modifier = Modifier,
     enabled: Boolean,
     onBack: () -> Unit,
     onToggle: (Boolean) -> Unit,
@@ -24,6 +25,7 @@ fun ZReadAloudSettingsScreen(
 ) {
     val scrollBehavior = GlassTopAppBarDefaults.defaultScrollBehavior()
     AppScaffold(
+        modifier = modifier,
         contentColor = LegadoTheme.colorScheme.onSurface,
         topBar = {
             GlassMediumFlexibleTopAppBar(
