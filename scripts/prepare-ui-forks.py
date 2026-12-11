@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import tomllib
+from contextlib import contextmanager
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,6 +78,25 @@ def validate_fork(name: str, versions: dict[str, str], *, strict_suffix: bool) -
     return commit
 
 
+@contextmanager
+def without_foojay_plugin(directory: Path):
+    """CI runners already provide the requested JDK; avoid flaky Foojay plugin resolution in forks."""
+    settings = directory / "settings.gradle.kts"
+    if os.environ.get("GITHUB_ACTIONS") != "true" or not settings.is_file():
+        yield
+        return
+    original = settings.read_text(encoding="utf-8")
+    filtered = "\n".join(
+        line for line in original.splitlines()
+        if "org.gradle.toolchains.foojay-resolver-convention" not in line
+    ) + "\n"
+    settings.write_text(filtered, encoding="utf-8")
+    try:
+        yield
+    finally:
+        settings.write_text(original, encoding="utf-8")
+
+
 def prepare(check_only: bool) -> None:
     with (ROOT / "gradle/libs.versions.toml").open("rb") as source:
         versions = tomllib.load(source)["versions"]
@@ -115,7 +135,8 @@ def prepare(check_only: bool) -> None:
         return
     environment = android_environment()
     for directory, command, group, artifacts, version in commands:
-        subprocess.run(command, cwd=directory, env=environment, check=True)
+        with without_foojay_plugin(directory):
+            subprocess.run(command, cwd=directory, env=environment, check=True)
         # 同时检查元数据，防止只复制 AAR 后遗漏传递依赖。
         for artifact in artifacts:
             base = REPOSITORY / group.replace(".", "/") / artifact / version
