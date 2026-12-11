@@ -160,7 +160,6 @@ fun CloudTtsScreen(
                 }.onFailure { onIntent(CloudTtsIntent.ReportError(
                     "$previewPlaybackFailed\n\n${it::class.java.simpleName}: ${it.localizedMessage.orEmpty()}"
                 )) }
-                CloudTtsEffect.OpenPluginManager -> onOpenPluginManager()
                 CloudTtsEffect.OpenHttpTtsImportPicker,
                 CloudTtsEffect.OpenHttpTtsExportPicker,
                 is CloudTtsEffect.OpenHttpTtsLogin -> Unit
@@ -227,7 +226,7 @@ fun CloudTtsScreen(
                                     "export_tts_file" -> onIntent(CloudTtsIntent.ExportHttpTtsFile)
                                     "copy_tts_url" -> onIntent(CloudTtsIntent.ExportHttpTtsUrl)
                                     "clear_tts_cache" -> onIntent(CloudTtsIntent.ClearTtsCache)
-                                    "manage_z_plugins" -> onIntent(CloudTtsIntent.ManageZPlugins)
+                                    "manage_z_plugins" -> onOpenPluginManager()
                                 }
                             },
                         ) {

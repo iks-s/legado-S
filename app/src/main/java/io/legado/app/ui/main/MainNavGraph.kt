@@ -1782,7 +1782,6 @@ fun MainActivity.mainEntryProvider(
         LaunchedEffect(viewModel) {
             viewModel.effects.collectLatest { effect ->
                 when (effect) {
-                    CloudTtsEffect.OpenPluginManager -> onNavigateToRoute(MainRouteZTtsPlugins)
                     CloudTtsEffect.OpenHttpTtsImportPicker -> importLauncher.launch(
                         arrayOf("application/json", "text/plain")
                     )

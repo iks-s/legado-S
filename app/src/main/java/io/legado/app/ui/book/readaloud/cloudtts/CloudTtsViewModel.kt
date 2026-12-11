@@ -224,7 +224,6 @@ class CloudTtsViewModel(
         when (intent) {
             is CloudTtsIntent.SelectTab -> _uiState.update { it.copy(selectedTab = intent.tab) }
             is CloudTtsIntent.SetBookContext -> setBookContext(intent.bookUrl)
-            CloudTtsIntent.ManageZPlugins -> _effects.tryEmit(CloudTtsEffect.OpenPluginManager)
             CloudTtsIntent.AddEngine -> {
                 val provider = CloudTtsProviderType.Mimo
                 _uiState.update { it.copy(
