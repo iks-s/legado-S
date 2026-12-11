@@ -11,15 +11,23 @@ import java.io.File
 class ZReadAloudEngine(
     private val runtime: ZReadAloudPluginRuntime = ZReadAloudPluginRuntime(),
 ) {
+    suspend fun synthesizeAudio(
+        voice: ReadAloudPluginVoice,
+        text: String,
+        userVars: Map<String, String> = emptyMap(),
+    ): ReadAloudPluginAudio {
+        val manifest = ZReadAloudPluginRegistry.manifest(voice.pluginId)
+            ?: throw IllegalStateException("Z 插件不存在: ${voice.pluginId}")
+        return runtime.synthesize(manifest, voice, text, userVars)
+    }
+
     suspend fun synthesize(
         voice: ReadAloudPluginVoice,
         text: String,
         output: File,
         userVars: Map<String, String> = emptyMap(),
     ): Boolean {
-        val manifest = ZReadAloudPluginRegistry.manifest(voice.pluginId)
-            ?: throw IllegalStateException("Z 插件不存在: ${voice.pluginId}")
-        val audio = runtime.synthesize(manifest, voice, text, userVars)
+        val audio = synthesizeAudio(voice, text, userVars)
         output.parentFile?.mkdirs()
         output.writeBytes(audio.bytes)
         return output.length() > 0L

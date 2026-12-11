@@ -20,6 +20,7 @@ import io.legado.app.model.ReadAloud.getReadAloudClass
 import io.legado.app.service.BaseReadAloudService
 import io.legado.app.service.HttpReadAloudService
 import io.legado.app.service.TTSReadAloudService
+import io.legado.app.service.ZReadAloudService
 import io.legado.app.service.readaloud.ReadAloudBookSession
 import io.legado.app.utils.GSON
 import io.legado.app.utils.LogUtils
@@ -151,7 +152,11 @@ object ReadAloud {
                 httpTTS = HttpTTS(
                     id = Long.MIN_VALUE,
                     name = selection.displayName.ifBlank { "Cloud TTS" })
-                return HttpReadAloudService::class.java
+                return if (selection.engineType == ReadAloudVoice.ENGINE_PLUGIN) {
+                    ZReadAloudService::class.java
+                } else {
+                    HttpReadAloudService::class.java
+                }
             }
         if (ttsEngine.isNullOrBlank()) {
             setSystemCoordinatorDefault(ttsEngine)
