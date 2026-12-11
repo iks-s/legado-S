@@ -194,6 +194,7 @@ class PluginRuntimeBridge(
     fun httpGetString(url: String, headers: Map<String, String> = emptyMap()): String = http.getString(url, headers)
     fun httpGetBytes(url: String, headers: Map<String, String> = emptyMap()): ByteArray = http.getBytes(url, headers)
     fun httpPost(url: String, body: String = "", headers: Map<String, String> = emptyMap()): String = http.post(url, body, headers)
+    fun httpPostBytes(url: String, body: String = "", headers: Map<String, String> = emptyMap()): ByteArray = http.postBytes(url, body, headers)
     fun randomUUID(): String = UUID.randomUUID().toString()
     fun md5Encode(value: String): String = digest(value, "MD5")
     fun md5Encode16(value: String): String = md5Encode(value).substring(8, 24)
@@ -227,6 +228,14 @@ class PluginHttpFacade(private val client: OkHttpClient) {
 
     fun getBytes(url: String, headers: Map<String, String> = emptyMap()): ByteArray =
         get(url, headers).use { it.body?.bytes() ?: ByteArray(0) }
+
+    fun postBytes(url: String, body: String, headers: Map<String, String> = emptyMap()): ByteArray {
+        val requestBody = body.toRequestBody("application/json; charset=utf-8".toMediaType())
+        val request = Request.Builder().url(url).post(requestBody).apply {
+            headers.forEach { (key, value) -> header(key, value) }
+        }.build()
+        return client.newCall(request).execute().use { it.body?.bytes() ?: ByteArray(0) }
+    }
 
     fun post(url: String, body: String, headers: Map<String, String> = emptyMap()): String {
         val requestBody = body.toRequestBody("application/json; charset=utf-8".toMediaType())
@@ -294,7 +303,9 @@ class PluginLogger {
 }
 
 class PluginBufferFacade {
-    fun from(value: Any?, encoding: String = "utf-8"): ByteArray = toBytes(value)
+    fun from(value: Any?, encoding: String = "utf-8"): ByteArray = if (value is String && encoding.equals("base64", true)) {
+        android.util.Base64.decode(value, android.util.Base64.DEFAULT)
+    } else toBytes(value)
     fun toBytes(value: Any?): ByteArray = when (value) {
         is ByteArray -> value
         is ByteString -> value.toByteArray()

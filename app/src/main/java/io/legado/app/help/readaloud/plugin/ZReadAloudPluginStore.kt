@@ -125,7 +125,7 @@ class ZReadAloudPluginStore(
                 userVars = item.stringMap("userVars"),
                 defVars = item.stringMap("defVars"),
                 variableHints = item.stringMap("vars"),
-                variables = item.getAsJsonObject("vars")?.entrySet()?.associate { (key, value) ->
+                variables = (item.getAsJsonObject("vars") ?: item.getAsJsonObject("variables"))?.entrySet()?.associate { (key, value) ->
                     val definition = value.takeIf { it.isJsonObject }?.asJsonObject
                     key to ReadAloudPluginVariableSpec(
                         label = definition?.string("label").orEmpty().ifBlank { key },

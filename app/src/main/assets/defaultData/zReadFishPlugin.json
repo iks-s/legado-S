@@ -1,0 +1,23 @@
+{
+  "format": "jread_voice_plugin_bundle",
+  "version": 1,
+  "plugins": [
+    {
+      "id": "zread.fishaudio.free.dynamic.zh.20260829",
+      "name": "Fish Audio 中文有声小说",
+      "pluginId": "zread.fishaudio.free.dynamic.zh.20260829",
+      "author": "Z·阅读兼容插件",
+      "version": "1",
+      "enabled": true,
+      "code": "var api = String(ttsrv.tts.userVars.apiKey || ttsrv.tts.userVars.key || ''); var endpoint = String(ttsrv.tts.userVars.endpoint || 'https://api.fish.audio'); var model = String(ttsrv.tts.userVars.model || 's2.1'); var format = String((ttsrv.tts.data && ttsrv.tts.data.audioFormat) || 'mp3'); var body = JSON.stringify({text:String(ttsrv.tts.text || ''), reference_id:String(ttsrv.tts.voice || ''), format:format, prosody:{speed:Number(ttsrv.tts.rate || 1), volume:Number(ttsrv.tts.volume || 1)}}); var response = ttsrv.httpPostBytes(endpoint.replace(/\\/$/, '') + '/v1/tts', body, {'Authorization':'Bearer ' + api, 'Content-Type':'application/json', 'model':model}); return response;",
+      "userVars": {},
+      "defVars": {},
+      "variables": {
+        "apiKey": {"label":"Fish Audio API Key","hint":"用于调用 Fish Audio /v1/tts","secret":true},
+        "endpoint": {"label":"Fish Audio Endpoint","defaultValue":"https://api.fish.audio"},
+        "model": {"label":"Fish Audio Model","defaultValue":"s2.1"}
+      }
+    }
+  ],
+  "voices": []
+}

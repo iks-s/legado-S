@@ -21,16 +21,24 @@ object DefaultData {
 
     fun importDefaultTtsPlugins() {
         val zDataDir = appCtx.filesDir.resolve("read_aloud")
-        if (zDataDir.resolve("z_plugins.json").exists() && zDataDir.resolve("z_speech_scripts.json").exists()) return
-        val scripts = appCtx.assets.open("defaultData/zReadSpeechScripts.json").bufferedReader().use { it.readText() }
         val pluginStore = io.legado.app.help.readaloud.plugin.ZReadAloudPluginStore(appCtx)
-        pluginStore.importSpeechScriptsJson(scripts)
-        val pluginBundle = appCtx.assets.open("defaultData/zReadPluginBundle.json").bufferedReader().use { it.readText() }
-        pluginStore.importJson(pluginBundle)
-        val voiceConfigs = appCtx.assets.open("defaultData/zReadVoiceConfigs.json").bufferedReader().use { it.readText() }
-        pluginStore.importJson(voiceConfigs)
-        val fishConfigs = appCtx.assets.open("defaultData/zReadFishVoiceConfigs.json").bufferedReader().use { it.readText() }
-        pluginStore.importJson(fishConfigs)
+        if (!zDataDir.resolve("z_speech_scripts.json").exists()) {
+            val scripts = appCtx.assets.open("defaultData/zReadSpeechScripts.json").bufferedReader().use { it.readText() }
+            pluginStore.importSpeechScriptsJson(scripts)
+        }
+        val fishPluginId = "zread.fishaudio.free.dynamic.zh.20260829"
+        if (io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry.manifest(fishPluginId) == null) {
+            val pluginBundle = appCtx.assets.open("defaultData/zReadPluginBundle.json").bufferedReader().use { it.readText() }
+            pluginStore.importJson(pluginBundle)
+            val fishPlugin = appCtx.assets.open("defaultData/zReadFishPlugin.json").bufferedReader().use { it.readText() }
+            pluginStore.importJson(fishPlugin)
+        }
+        if (!zDataDir.resolve("z_plugins.json").exists()) {
+            val voiceConfigs = appCtx.assets.open("defaultData/zReadVoiceConfigs.json").bufferedReader().use { it.readText() }
+            pluginStore.importJson(voiceConfigs)
+            val fishConfigs = appCtx.assets.open("defaultData/zReadFishVoiceConfigs.json").bufferedReader().use { it.readText() }
+            pluginStore.importJson(fishConfigs)
+        }
     }
 
     fun upVersion() {
