@@ -39,7 +39,13 @@ object ZReadAloudPluginRegistry {
     fun manifest(id: String): ReadAloudPluginManifest? = manifests[id]
     fun voice(id: String): ReadAloudPluginVoice? = voices[id]
     fun voice(pluginId: String, voiceTag: String): ReadAloudPluginVoice? =
-        voices.values.firstOrNull { it.pluginId == pluginId && it.voiceTag == voiceTag }
+        voices.values.firstOrNull { it.pluginId == pluginId && (it.voiceTag == voiceTag || it.id == voiceTag) }
+
+    fun rebindVoice(voiceId: String, pluginId: String): ReadAloudPluginVoice {
+        require(manifests.containsKey(pluginId)) { "插件不存在：$pluginId" }
+        val current = voices[voiceId] ?: error("音色不存在：$voiceId")
+        return current.copy(pluginId = pluginId).also { voices[voiceId] = it }
+    }
 
     fun isExecutable(engineId: String, speakerId: String? = null): Boolean {
         val manifest = manifests[engineId] ?: return false

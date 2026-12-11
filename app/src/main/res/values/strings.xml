@@ -20,6 +20,9 @@
     <string name="z_tts_plugin_cancel">取消编辑</string>
     <string name="z_tts_plugin_error">错误：%1$s</string>
     <string name="z_tts_plugin_var">变量：%1$s</string>
+    <string name="z_tts_voice_bind">绑定插件：%1$s</string>
+    <string name="z_tts_voice_rebind">重新绑定插件</string>
+    <string name="z_tts_voice_unavailable">插件未安装</string>
     <string name="app_name_a">Legado·A</string>
     <string name="receiving_shared_label">Legado·search</string>
     <string name="tip_perm_request_storage">Legado needs storage access to find and read books. Please go "App Settings" to allow "Storage Permission".</string>

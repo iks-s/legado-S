@@ -8,6 +8,7 @@ import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginStore
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginVoiceSync
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -37,6 +38,13 @@ class ZPluginManagerViewModel(
             }
             is ZPluginManagerIntent.DeletePlugin -> runCatching { store.delete(intent.id) }
                 .onSuccess { syncVoices(); refresh() }.onFailure(::error)
+            is ZPluginManagerIntent.RebindVoice -> runCatching { store.rebindVoice(intent.voiceId, intent.pluginId) }
+                .onSuccess { syncVoices(); refresh() }.onFailure(::error)
+            is ZPluginManagerIntent.ToggleVoiceGroup -> _uiState.update { state ->
+                val groups = state.expandedVoiceGroups.toMutableSet()
+                if (!groups.add(intent.group)) groups.remove(intent.group)
+                state.copy(expandedVoiceGroups = groups.toImmutableList())
+            }
             is ZPluginManagerIntent.ImportJson -> runCatching { store.importJson(intent.json) }.onSuccess { refresh() }.onFailure(::error)
             ZPluginManagerIntent.ExportJson -> _effects.tryEmit(ZPluginManagerEffect.OpenExportPicker("ttsPlugins.json"))
             ZPluginManagerIntent.ImportFile -> _effects.tryEmit(ZPluginManagerEffect.OpenImportPicker)
@@ -76,6 +84,10 @@ class ZPluginManagerViewModel(
                 loading = false,
                 plugins = ZReadAloudPluginRegistry.manifests().toImmutableList(),
                 voices = ZReadAloudPluginRegistry.voices().toImmutableList(),
+                voiceGroups = ZReadAloudPluginRegistry.voices()
+                    .groupBy { voice -> voice.groupName.ifBlank { "未分组" } }
+                    .mapValues { (_, values) -> values.toImmutableList() }
+                    .toImmutableMap(),
             )
         }
     }

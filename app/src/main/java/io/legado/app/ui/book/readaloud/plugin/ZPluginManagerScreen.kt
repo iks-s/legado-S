@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -62,7 +61,8 @@ fun ZPluginManagerScreen(
             Button(onClick = { onIntent(ZPluginManagerIntent.DismissEditor) }) { Text(stringResource(R.string.z_tts_plugin_cancel)) }
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(state.plugins, key = { it.id }) { plugin: ReadAloudPluginManifest ->
+            item { Text("插件") }
+            items(state.plugins, key = { "plugin:${it.id}" }) { plugin: ReadAloudPluginManifest ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(plugin.name.ifBlank { plugin.id })
                     Text(plugin.description)
@@ -76,6 +76,25 @@ fun ZPluginManagerScreen(
                     }
                     Button(onClick = { onIntent(ZPluginManagerIntent.DeletePlugin(plugin.id)) }) {
                         Text(stringResource(R.string.z_tts_plugin_delete))
+                    }
+                }
+            }
+            item { Text("音色分组") }
+            state.voiceGroups.entries.forEach { (group, voices) ->
+                item(key = "group:$group") {
+                    Button(onClick = { onIntent(ZPluginManagerIntent.ToggleVoiceGroup(group)) }) {
+                        Text("$group（${voices.size}）")
+                    }
+                }
+                if (group in state.expandedVoiceGroups) {
+                    items(voices, key = { "voice:${it.id}" }) { voice ->
+                        Column(modifier = Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(voice.displayName.ifBlank { voice.voiceTag })
+                            Text(stringResource(R.string.z_tts_voice_bind, voice.pluginId))
+                            if (!state.plugins.any { it.id == voice.pluginId }) {
+                                Text(stringResource(R.string.z_tts_voice_unavailable))
+                            }
+                        }
                     }
                 }
             }

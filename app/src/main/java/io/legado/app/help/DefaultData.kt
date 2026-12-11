@@ -25,6 +25,8 @@ object DefaultData {
         pluginStore.importSpeechScriptsJson(scripts)
         val voiceConfigs = appCtx.assets.open("defaultData/zReadVoiceConfigs.json").bufferedReader().use { it.readText() }
         pluginStore.importJson(voiceConfigs)
+        val fishConfigs = appCtx.assets.open("defaultData/zReadFishVoiceConfigs.json").bufferedReader().use { it.readText() }
+        pluginStore.importJson(fishConfigs)
     }
 
     fun upVersion() {

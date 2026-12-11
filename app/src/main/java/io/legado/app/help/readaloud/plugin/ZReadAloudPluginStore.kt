@@ -152,6 +152,8 @@ class ZReadAloudPluginStore(
                 volume = item.float("volume", 1f),
                 pitch = item.float("pitch", 0f).toInt(),
                 groupName = item.string("groupName"),
+                subGroupName = item.string("subGroupName"),
+                thirdGroupName = item.string("thirdGroupName"),
                 dataJson = item.get("data")?.toString() ?: "{}",
             )
         }.orEmpty()
@@ -163,6 +165,12 @@ class ZReadAloudPluginStore(
         get(key)?.takeUnless { it.isJsonNull }?.asFloat ?: default
     private fun JsonObject.stringMap(key: String): Map<String, String> =
         getAsJsonObject(key)?.entrySet()?.associate { it.key to it.value.toString() }.orEmpty()
+
+    fun rebindVoice(voiceId: String, pluginId: String): ReadAloudPluginVoice {
+        val voice = registry.rebindVoice(voiceId, pluginId)
+        save()
+        return voice
+    }
 
     fun delete(pluginId: String) {
         val retainedPlugins = registry.manifests().filterNot { it.id == pluginId }

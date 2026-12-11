@@ -48,6 +48,8 @@ data class ReadAloudPluginVoice(
     val volume: Float = 1f,
     val pitch: Int = 0,
     val groupName: String = "",
+    val subGroupName: String = "",
+    val thirdGroupName: String = "",
     val dataJson: String = "{}",
 )
 
