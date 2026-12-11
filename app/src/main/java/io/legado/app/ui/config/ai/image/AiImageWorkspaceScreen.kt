@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.legado.app.domain.model.AiImageGenerationErrorStage
 
 /** Stateless image workspace surface; host wires the ViewModel and provider-specific navigation. */
 @Composable

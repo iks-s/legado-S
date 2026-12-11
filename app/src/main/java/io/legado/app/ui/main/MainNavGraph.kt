@@ -159,6 +159,7 @@ import io.legado.app.feature.manga.translation.MangaTranslationIntent
 import io.legado.app.feature.manga.translation.MangaTranslationViewModel
 import io.legado.app.ui.config.ai.AiConfigRouteScreen
 import io.legado.app.ui.config.ai.image.AiImageWorkspaceScreen
+import io.legado.app.ui.config.ai.image.AiImageWorkspaceViewModel
 import io.legado.app.ui.config.ai.AiModelEditRouteScreen
 import io.legado.app.ui.config.ai.AiProviderEditRouteScreen
 import io.legado.app.ui.config.ai.prompt.AiPromptConfigRouteScreen
