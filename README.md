@@ -1,4 +1,4 @@
-# Legado with MD3
+# 阅读S
 
 <p align="left">
   <a href="https://github.com/HapeLee/legado-with-MD3">简体中文</a> ｜ 
@@ -7,11 +7,10 @@
 
 ## 📖 介绍
 
-**Legado with MD3** 是基于开源项目 [阅读 (Legado)](https://github.com/gedoor/legado) 开发的 Material
-Design 3 风格重构版本。
+**阅读S** 是基于 [legado-with-MD3](https://github.com/HapeLee/legado-with-MD3) 和开源项目 [阅读 (Legado)](https://github.com/gedoor/legado) 演进的 Material
+Design 3 阅读器。
 
-本项目在对 UI 进行重绘的基础上，加入了多项分支独有功能，并正在逐步从传统 View 迁移至 Jetpack Compose
-框架，目标是提供更加现代、流畅且一致的阅读体验。
+阅读S在 UI 重绘基础上保留阅读规则、朗读和数据兼容能力，并逐步从传统 View 迁移至 Jetpack Compose，目标是提供流畅、稳定且一致的阅读体验。
 
 ---
 
@@ -34,7 +33,7 @@ Design 3 风格重构版本。
 2. **高度自定义：** 切换字体、背景、行距、段距、加粗、简繁转换等。
 3. **净化替换：** 强力去除广告，替换正文内容。
 4. **翻页模式：** 覆盖、仿真、滑动、滚动等多种模式随心切换。
-5. **完全开源：** 无广告，持续迭代优化。
+5. **完全开源：** 阅读S不内置广告或推广提示，持续迭代优化。
 
 ---
 
@@ -50,7 +49,7 @@ python scripts/prepare-ui-forks.py
 
 ## 💬 交流
 
-* **Telegram 群组：** [Legado with MD3](https://t.me/materado)
+* **Telegram 群组：** [阅读S](https://t.me/materado)
 * **版本发布：**
   最新版本会自动发布至群组，也可在 [GitHub Releases](https://github.com/HapeLee/legado-with-MD3/releases)
   下载。
