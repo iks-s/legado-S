@@ -1,7 +1,7 @@
 name: Android build
 
 on:
-  # One-shot rebuild for latest Z plugin manager navigation fix.
+  # One-shot rebuild for standalone Z read aloud settings UI.
   workflow_dispatch:
   push:
     branches: [cloud-main]
