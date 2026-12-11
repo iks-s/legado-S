@@ -1143,6 +1143,11 @@ abstract class BaseReadAloudService : BaseService(),
         }
     }
 
+    /** Z and other independent engines use the same chapter/progress boundary without duplicating it. */
+    protected fun advanceSpeechUnit() {
+        nextP()
+    }
+
     private fun nextP() {
         if (playAfterPreparation != null || stopRequested) return
         if (hasSpeechPlaybackQueue) {

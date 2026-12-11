@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.common.Player
 import androidx.lifecycle.lifecycleScope
 import io.legado.app.constant.IntentAction
 import io.legado.app.help.readaloud.plugin.ZReadAloudEngine
@@ -31,6 +32,17 @@ class ZReadAloudService : BaseReadAloudService() {
     private var synthesisJob: Job? = null
     private var playbackGeneration = 0L
     private val cacheDir by lazy { File(filesDir, "read_aloud/z_audio").apply { mkdirs() } }
+
+    override fun onCreate() {
+        super.onCreate()
+        player.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED && !pause) {
+                    advanceSpeechUnit()
+                }
+            }
+        })
+    }
 
     override fun play() {
         playbackGeneration++
@@ -62,6 +74,7 @@ class ZReadAloudService : BaseReadAloudService() {
             if (!file.exists()) engine.synthesize(voice, text, file)
             launch(Dispatchers.Main) {
                 if (generation != playbackGeneration || !BaseReadAloudService.isAlive) return@launch
+                upTtsProgress((readerReadAloudChapter?.pageStart(pageIndex) ?: 0) + text.length)
                 player.setMediaItem(MediaItem.fromUri(file.toUri()))
                 player.prepare()
                 player.play()
