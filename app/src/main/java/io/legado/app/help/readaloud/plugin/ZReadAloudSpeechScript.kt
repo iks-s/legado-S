@@ -74,6 +74,7 @@ class SpeechScriptSource(private val sourceName: String) {
 
 /** Bridge used by Z speech-script plugins; files stay inside app-private Z script storage. */
 class SpeechScriptJavaBridge(
+    private val httpClient: OkHttpClient = OkHttpClient(),
     private val root: java.io.File = java.io.File(appCtx.filesDir, "read_aloud/z_script_files").apply { mkdirs() },
 ) {
     fun log(message: Any?) = android.util.Log.d("ZSpeechScript", message?.toString().orEmpty())

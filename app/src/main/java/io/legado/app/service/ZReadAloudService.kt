@@ -46,6 +46,7 @@ class ZReadAloudService : BaseReadAloudService() {
     }
 
     override fun play() {
+        if (!requestFocus()) return
         playbackGeneration++
         synthesisJob?.cancel()
         player.stop()
@@ -78,7 +79,7 @@ class ZReadAloudService : BaseReadAloudService() {
             val file = File(cacheDir, "$key.${voice.dataJson.hashCode().toUInt().toString(16)}.$format")
             if (!file.exists()) engine.synthesize(voice, text, file)
             launch(Dispatchers.Main) {
-                if (generation != playbackGeneration || !BaseReadAloudService.isAlive) return@launch
+                if (generation != playbackGeneration || pause || !BaseReadAloudService.isAlive) return@launch
                 player.setMediaItem(MediaItem.fromUri(file.toUri()))
                 player.prepare()
                 player.play()
@@ -126,7 +127,7 @@ class ZReadAloudService : BaseReadAloudService() {
             .put("chapterTitle", readerReadAloudChapter?.title.orEmpty())
             .put("chapterIndex", readerReadAloudChapter?.chapterIndex ?: bookSession.chapterIndex)
             .put("paragraphIndex", nowSpeak)
-            .put("texts", contentList.joinToString("\\n"))
+            .put("texts", contentList.joinToString("\n"))
             .put("text", text)
         val file = File(filesDir, "read_aloud/z_script_files/Download/chajian/mingwuyan/data.json")
         file.parentFile?.mkdirs()

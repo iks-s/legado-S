@@ -20,6 +20,8 @@ import splitties.init.appCtx
 object DefaultData {
 
     fun importDefaultTtsPlugins() {
+        val zDataDir = appCtx.filesDir.resolve("read_aloud")
+        if (zDataDir.resolve("z_plugins.json").exists() && zDataDir.resolve("z_speech_scripts.json").exists()) return
         val scripts = appCtx.assets.open("defaultData/zReadSpeechScripts.json").bufferedReader().use { it.readText() }
         val pluginStore = io.legado.app.help.readaloud.plugin.ZReadAloudPluginStore(appCtx)
         pluginStore.importSpeechScriptsJson(scripts)
