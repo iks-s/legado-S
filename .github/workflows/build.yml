@@ -98,7 +98,7 @@ jobs:
 
       - name: Upload Gradle diagnostic log
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: legado-s-gradle-log-${{ github.run_number }}
           if-no-files-found: warn
@@ -114,7 +114,7 @@ jobs:
           test -n "$(find release-assets -type f -name '*.apk' -print -quit)"
 
       - name: Upload debug APK artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: legado-s-debug-apks-${{ github.run_number }}
           path: release-assets/*.apk
