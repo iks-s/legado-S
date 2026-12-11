@@ -143,9 +143,89 @@ class BuildSpeechPlanUseCase(
                 segment = segment,
                 voice = primary,
                 fallbackVoices = fallbackVoices,
+                resolution = resolveResolution(
+                    segment = segment,
+                    performance = performance,
+                    bindings = bindings,
+                    voicesById = voicesById,
+                    narrator = narrator,
+                    defaultVoice = defaultVoice,
+                    useMultiSpeaker = useMultiSpeaker,
+                    primary = primary,
+                ),
                 characterPerformance = performance,
             )
         }
+    }
+
+    private fun resolveResolution(
+        segment: ChapterSpeechSegment,
+        performance: CharacterPerformanceProfile?,
+        bindings: Map<Pair<String, String>, BookVoiceBinding>,
+        voicesById: Map<String, ReadAloudVoice>,
+        narrator: ReadAloudVoice?,
+        defaultVoice: ReadAloudVoice?,
+        useMultiSpeaker: Boolean,
+        primary: ReadAloudVoice?,
+    ): io.legado.app.domain.model.readaloud.SpeechVoiceResolution {
+        val isNarration = segment.roleType == SpeechRoleType.Narrator
+        if (!useMultiSpeaker) {
+            return io.legado.app.domain.model.readaloud.SpeechVoiceResolution(
+                subjectType = if (isNarration) BookVoiceBinding.SUBJECT_NARRATOR else BookVoiceBinding.SUBJECT_UNKNOWN,
+                subjectId = if (isNarration) BookVoiceBinding.SUBJECT_NARRATOR else BookVoiceBinding.SUBJECT_UNKNOWN,
+                reason = if (defaultVoice == null) {
+                    io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason.NoVoiceAvailable
+                } else {
+                    io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason.MultiSpeakerDisabled
+                },
+                roleType = segment.roleType,
+                isNarration = isNarration,
+                matchedVoiceId = primary?.id,
+            )
+        }
+        if (isNarration) {
+            val reason = when {
+                narrator != null -> io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason.NarratorBinding
+                defaultVoice != null -> io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason.DefaultEngine
+                else -> io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason.NoVoiceAvailable
+            }
+            return io.legado.app.domain.model.readaloud.SpeechVoiceResolution(
+                subjectType = BookVoiceBinding.SUBJECT_NARRATOR,
+                subjectId = BookVoiceBinding.SUBJECT_NARRATOR,
+                reason = reason,
+                roleType = segment.roleType,
+                isNarration = true,
+                matchedVoiceId = primary?.id,
+            )
+        }
+        val characterId = segment.characterId
+        val characterVoice = characterId?.let {
+            bindings.voice(BookVoiceBinding.SUBJECT_CHARACTER, it, voicesById)
+        }
+        val roleVoice = performance?.roleSubject()?.let { subject ->
+            bindings.voice(subject, subject, voicesById)
+        }
+        val genderVoice = when (performance?.resolvedGender()) {
+            "male" -> bindings.voice(BookVoiceBinding.SUBJECT_UNKNOWN_MALE, BookVoiceBinding.SUBJECT_UNKNOWN_MALE, voicesById)
+            "female" -> bindings.voice(BookVoiceBinding.SUBJECT_UNKNOWN_FEMALE, BookVoiceBinding.SUBJECT_UNKNOWN_FEMALE, voicesById)
+            else -> null
+        }
+        val reason = when {
+            characterVoice != null -> io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason.ExplicitCharacter
+            roleVoice != null -> io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason.RoleBinding
+            genderVoice != null -> io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason.GenderFallback
+            bindings.voice(BookVoiceBinding.SUBJECT_UNKNOWN, BookVoiceBinding.SUBJECT_UNKNOWN, voicesById) != null -> io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason.UnknownFallback
+            narrator != null || defaultVoice != null -> io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason.NarrationFallback
+            else -> io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason.NoVoiceAvailable
+        }
+        return io.legado.app.domain.model.readaloud.SpeechVoiceResolution(
+            subjectType = if (characterId != null) BookVoiceBinding.SUBJECT_CHARACTER else BookVoiceBinding.SUBJECT_UNKNOWN,
+            subjectId = characterId ?: BookVoiceBinding.SUBJECT_UNKNOWN,
+            reason = reason,
+            roleType = segment.roleType,
+            isNarration = false,
+            matchedVoiceId = primary?.id,
+        )
     }
 
     private fun Map<Pair<String, String>, BookVoiceBinding>.voice(

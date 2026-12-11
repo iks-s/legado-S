@@ -88,7 +88,7 @@
     <string name="other_setting">其它設定</string>
     <string name="other_setting_s">與功能相關的一些設定</string>
     <string name="about">關於</string>
-    <string name="donate">捐贈</string>
+    <string name="donate"></string>
     <string name="exit">退出</string>
     <string name="exit_no_save">尚未保存，是否繼續編輯</string>
     <string name="read_style">閲讀樣式設定</string>
@@ -855,10 +855,10 @@
     <string name="contributors">開發人員</string>
     <string name="contact">聯繫我們</string>
     <string name="license">開源許可</string>
-    <string name="follow_official_account">關注公眾號</string>
-    <string name="wechat">WeChat</string>
-    <string name="thanks">你的支持是我更新的動力</string>
-    <string name="about_official_account">公眾號[开源阅读]</string>
+    <string name="follow_official_account"></string>
+    <string name="wechat"></string>
+    <string name="thanks"></string>
+    <string name="about_official_account"></string>
     <string name="source_auto_changing">正在自動換源</string>
     <string name="click_to_apply">點擊加入</string>
     <string name="middle">中</string>
@@ -890,7 +890,7 @@
     <string name="text_font_weight_converter">文章字體轉換</string>
     <string name="select_backup_path">請選擇備份路徑</string>
     <string name="other">其它</string>
-    <string name="official_account">legado-top</string>
+    <string name="official_account"></string>
     <string name="backup_summary">本地和WebDav壹起備份</string>
     <string name="backup_sync_mode">自動備份同步</string>
     <string name="backup_sync_mode_summary">選擇自動備份時的同步行為</string>
@@ -909,7 +909,7 @@
     <string name="click_to_open">點擊打開</string>
     <string name="follow_public_account_summary"></string>
     <string name="weChat_appreciation_code"></string>
-    <string name="alipay">支付寶</string>
+    <string name="alipay"></string>
     <string name="alipay_red_envelope_search_code"></string>
     <string name="alipay_red_envelope_copy"></string>
     <string name="alipay_red_envelope_qr_code"></string>
@@ -941,8 +941,8 @@
     <string name="show_brightness_view">顯示亮度調節控制項</string>
     <string name="language">語言</string>
     <string name="import_rss_source">匯入訂閱源</string>
-    <string name="donate_summary">您嘅支援喺我更新嘅動力</string>
-    <string name="about_summary">公眾號[开源阅读软件]</string>
+    <string name="donate_summary"></string>
+    <string name="about_summary"></string>
     <string name="read_record">閲讀記錄</string>
     <string name="del_read_record">刪除閲讀記錄</string>
     <string name="read_record_summary">閱讀時間記錄</string>

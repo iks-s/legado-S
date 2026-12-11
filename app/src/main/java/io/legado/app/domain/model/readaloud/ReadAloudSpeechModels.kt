@@ -154,10 +154,46 @@ data class SpeechVoiceSelection(
     val fallbackVoices: List<ReadAloudVoice> = emptyList(),
 )
 
+data class SpeechVoiceResolution(
+    val subjectType: String,
+    val subjectId: String,
+    val reason: SpeechVoiceResolutionReason,
+    val roleType: SpeechRoleType,
+    val isNarration: Boolean,
+    val matchedVoiceId: String? = null,
+) {
+    companion object {
+        fun unresolved() = SpeechVoiceResolution(
+            subjectType = BookVoiceBinding.SUBJECT_UNKNOWN,
+            subjectId = BookVoiceBinding.SUBJECT_UNKNOWN,
+            reason = SpeechVoiceResolutionReason.NoVoiceAvailable,
+            roleType = SpeechRoleType.Unknown,
+            isNarration = false,
+        )
+    }
+}
+
+enum class SpeechVoiceResolutionReason(val storageValue: String) {
+    ExplicitCharacter("explicit_character"),
+    RoleBinding("role_binding"),
+    GenderFallback("gender_fallback"),
+    UnknownFallback("unknown_fallback"),
+    NarratorBinding("narrator_binding"),
+    DefaultEngine("default_engine"),
+    NarrationFallback("narration_fallback"),
+    MultiSpeakerDisabled("multi_speaker_disabled"),
+    NoVoiceAvailable("no_voice_available"),
+}
+
 data class SpeechPlanItem(
     val segment: ChapterSpeechSegment,
     val voice: ReadAloudVoice?,
     val fallbackVoices: List<ReadAloudVoice>,
+    /**
+     * 可展示的选音证据。朗读 UI 和诊断日志使用它解释“为什么这一句用了这个音色”，
+     * 避免用户只能看到最终音色而看不见匹配规则。
+     */
+    val resolution: SpeechVoiceResolution = SpeechVoiceResolution.unresolved(),
     val characterPerformance: CharacterPerformanceProfile? = null,
     /**
      * 正则角色「命中不念、改放音频」带下来的音效串，格式契约见

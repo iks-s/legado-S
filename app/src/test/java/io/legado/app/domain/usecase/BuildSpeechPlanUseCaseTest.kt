@@ -7,6 +7,7 @@ import io.legado.app.domain.model.readaloud.CharacterPerformanceProfile
 import io.legado.app.domain.model.readaloud.ReadAloudVoice
 import io.legado.app.domain.model.readaloud.SpeechResolutionSource
 import io.legado.app.domain.model.readaloud.SpeechRoleType
+import io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -37,6 +38,8 @@ class BuildSpeechPlanUseCaseTest {
 
         assertEquals(characterVoice, plan.voice)
         assertEquals(listOf(unknownVoice, narratorVoice), plan.fallbackVoices)
+        assertEquals(SpeechVoiceResolutionReason.ExplicitCharacter, plan.resolution.reason)
+        assertEquals(false, plan.resolution.isNarration)
     }
 
     @Test
@@ -188,6 +191,8 @@ class BuildSpeechPlanUseCaseTest {
 
         assertEquals(listOf(null, null), plan.map { it.voice })
         assertTrue(plan.all { it.fallbackVoices.isEmpty() })
+        assertEquals(SpeechVoiceResolutionReason.MultiSpeakerDisabled, plan.first().resolution.reason)
+        assertEquals(SpeechVoiceResolutionReason.MultiSpeakerDisabled, plan.last().resolution.reason)
     }
 
     @Test
@@ -236,6 +241,8 @@ class BuildSpeechPlanUseCaseTest {
         ).single()
 
         assertEquals(narratorVoice, plan.voice)
+        assertEquals(SpeechVoiceResolutionReason.NarratorBinding, plan.resolution.reason)
+        assertEquals(true, plan.resolution.isNarration)
     }
 
 

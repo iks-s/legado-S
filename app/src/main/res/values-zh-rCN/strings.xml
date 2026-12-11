@@ -133,7 +133,7 @@
     <string name="other_setting">高级</string>
     <string name="other_setting_s">语言 • 其他设置</string>
     <string name="about">关于</string>
-    <string name="donate">捐赠</string>
+    <string name="donate"></string>
     <string name="exit">退出</string>
     <string name="exit_no_save">尚未保存，是否继续编辑</string>
     <string name="read_style">阅读样式设置</string>
@@ -1025,11 +1025,11 @@
     <string name="contact">联系我们</string>
     <string name="license">开源许可</string>
     <string name="other">其它</string>
-    <string name="official_account">开源阅读</string>
-    <string name="follow_official_account">关注公众号</string>
-    <string name="wechat">微信</string>
-    <string name="thanks">您的支持是我更新的动力</string>
-    <string name="about_official_account">公众号【开源阅读】</string>
+    <string name="official_account"></string>
+    <string name="follow_official_account"></string>
+    <string name="wechat"></string>
+    <string name="thanks"></string>
+    <string name="about_official_account"></string>
     <string name="source_auto_changing">正在自动换源</string>
     <string name="click_to_apply">点击加入</string>
     <string name="middle">中</string>
@@ -1078,7 +1078,7 @@
     <string name="click_to_open">点击打开</string>
     <string name="follow_public_account_summary"></string>
     <string name="weChat_appreciation_code"></string>
-    <string name="alipay">支付宝</string>
+    <string name="alipay"></string>
     <string name="alipay_red_envelope_search_code"></string>
     <string name="alipay_red_envelope_copy"></string>
     <string name="alipay_red_envelope_qr_code"></string>
@@ -1130,8 +1130,8 @@
     <string name="brightness_follow_system">跟随系统</string>
     <string name="language">语言</string>
     <string name="import_rss_source">导入订阅源</string>
-    <string name="donate_summary">您的支持是我更新的动力</string>
-    <string name="about_summary">公众号【开源阅读软件】</string>
+    <string name="donate_summary"></string>
+    <string name="about_summary"></string>
     <string name="read_record">阅读记录</string>
     <string name="book_disable_read_record">独立关闭阅读记录</string>
     <string name="del_read_record">删除阅读记录</string>
