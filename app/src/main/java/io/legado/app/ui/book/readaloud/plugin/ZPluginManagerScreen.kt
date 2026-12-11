@@ -19,7 +19,7 @@ import io.legado.app.R
 import io.legado.app.help.readaloud.plugin.ReadAloudPluginManifest
 import androidx.compose.ui.res.stringResource
 
-/** Z 插件管理的最小 Compose 页面：目录、删除和代码编辑入口由宿主继续接入文件选择器。 */
+/** Z·阅读插件、朗读脚本和音色配置的独立管理页面。 */
 @Composable
 fun ZPluginManagerScreen(
     state: ZPluginManagerUiState,

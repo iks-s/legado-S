@@ -55,7 +55,6 @@ sealed interface ZPluginManagerIntent {
 
 sealed interface ZPluginManagerEffect {
     data class OpenLogin(val url: String) : ZPluginManagerEffect
-    data class ExportJson(val json: String) : ZPluginManagerEffect
     data object OpenImportPicker : ZPluginManagerEffect
     data class OpenExportPicker(val suggestedName: String) : ZPluginManagerEffect
     data class ShowMessage(val message: String) : ZPluginManagerEffect

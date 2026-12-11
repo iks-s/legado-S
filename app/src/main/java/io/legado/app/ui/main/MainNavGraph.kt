@@ -1823,7 +1823,6 @@ fun MainActivity.mainEntryProvider(
                     ZPluginManagerEffect.OpenImportPicker -> importLauncher.launch(arrayOf("application/json", "application/zip", "text/plain"))
                     is ZPluginManagerEffect.OpenExportPicker -> exportLauncher.launch(effect.suggestedName)
                     is ZPluginManagerEffect.ShowMessage -> Unit
-                    is ZPluginManagerEffect.ExportJson -> Unit
                 }
             }
         }
