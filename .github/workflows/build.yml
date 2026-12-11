@@ -1,8 +1,12 @@
 name: Android build
 
 on:
-  # 朗读功能全部完成后再由维护者手动触发。
+  # One-shot final core build for the independent Z TTS engine.
   workflow_dispatch:
+  push:
+    branches: [cloud-main]
+    paths:
+      - '.github/workflows/build.yml'
 permissions:
   contents: write
 
