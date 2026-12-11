@@ -2293,6 +2293,9 @@
     <string name="ai_profile_database">Profile Database</string>
     <string name="ai_model_database">Models</string>
     <string name="ai_provider_database">Providers</string>
+    <string name="ai_image_generation">AI Image</string>
+    <string name="ai_image_workspace">Consistent image workspace</string>
+    <string name="ai_image_workspace_desc">Visible reusable character, scene, style and prompts</string>
     <string name="ai_tasks">Tasks</string>
     <string name="ai_chapter_summary">Chapter Summary</string>
     <string name="ai_chapter_summary_config">Chapter Summary Configuration</string>

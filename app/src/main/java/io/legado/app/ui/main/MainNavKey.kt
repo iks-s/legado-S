@@ -105,6 +105,9 @@ data object MainRouteSettingsBackup : MainRoute
 data object MainRouteSettingsAi : MainRoute
 
 @Serializable
+data object MainRouteSettingsAiImage : MainRoute
+
+@Serializable
 data class MainRouteAiChat(
     val bookUrl: String? = null,
     val bookName: String? = null,

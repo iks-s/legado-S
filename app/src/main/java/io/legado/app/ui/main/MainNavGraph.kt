@@ -158,6 +158,7 @@ import io.legado.app.feature.manga.translation.MangaTranslationGlobalSettingsCon
 import io.legado.app.feature.manga.translation.MangaTranslationIntent
 import io.legado.app.feature.manga.translation.MangaTranslationViewModel
 import io.legado.app.ui.config.ai.AiConfigRouteScreen
+import io.legado.app.ui.config.ai.image.AiImageWorkspaceScreen
 import io.legado.app.ui.config.ai.AiModelEditRouteScreen
 import io.legado.app.ui.config.ai.AiProviderEditRouteScreen
 import io.legado.app.ui.config.ai.prompt.AiPromptConfigRouteScreen
@@ -780,6 +781,14 @@ fun MainActivity.mainEntryProvider(
 
     entry<MainRouteSettingsAi> {
         SettingsDestinationContent(SettingsSearchPage.Ai, onNavigateBack)
+    }
+
+    entry<MainRouteSettingsAiImage> {
+        val viewModel = koinViewModel<AiImageWorkspaceViewModel>()
+        AiImageWorkspaceScreen(
+            state = viewModel.uiState.collectAsStateWithLifecycle().value,
+            onIntent = viewModel::onIntent,
+        )
     }
 
     entry<MainRouteSettingsAiSummary> {
@@ -2317,7 +2326,8 @@ private fun MainEntryNavigation.SettingsDestinationContent(
                 },
                 onNavigateToTranslation = { pushRoute(MainRouteSettingsTranslation) },
                 onNavigateToAiSummary = { pushRoute(MainRouteSettingsAiSummary) },
-                onNavigateToAiPrompt = { pushRoute(MainRouteSettingsAiPrompt) }
+                onNavigateToAiPrompt = { pushRoute(MainRouteSettingsAiPrompt) },
+                onNavigateToAiImage = { pushRoute(MainRouteSettingsAiImage) }
             )
         }
         SettingsSearchPage.Translation -> {

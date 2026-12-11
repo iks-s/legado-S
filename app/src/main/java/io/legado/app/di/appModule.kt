@@ -303,6 +303,7 @@ import io.legado.app.ui.book.toc.rule.preview.TxtTocRulePreviewViewModel
 import io.legado.app.ui.book.video.VideoPlayerViewModel
 import io.legado.app.ui.browser.WebViewModel
 import io.legado.app.ui.config.ai.AiConfigViewModel
+import io.legado.app.ui.config.ai.image.AiImageWorkspaceViewModel
 import io.legado.app.ui.config.ai.AiModelEditViewModel
 import io.legado.app.ui.config.ai.AiProviderEditViewModel
 import io.legado.app.ui.config.ai.prompt.AiPromptConfigViewModel
@@ -691,6 +692,7 @@ val appModule = module {
     viewModelOf(::LabConfigViewModel)
     viewModelOf(::TranslationConfigViewModel)
     viewModelOf(::AiConfigViewModel)
+    viewModelOf(::AiImageWorkspaceViewModel)
     viewModelOf(::AiSummaryConfigViewModel)
     viewModelOf(::AiPromptConfigViewModel)
     viewModelOf(::AiChatViewModel)

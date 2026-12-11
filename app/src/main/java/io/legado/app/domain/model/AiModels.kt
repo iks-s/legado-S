@@ -41,6 +41,7 @@ object AiTaskType {
     const val IDENTIFY_CHARACTERS = "identify_characters"
     const val BOOKSHELF_AUTO_GROUP = "bookshelf_auto_group"
     const val CAST_ASSIGN = "cast_assign"
+    const val IMAGE_GENERATION = "image_generation"
 }
 
 object AiPromptTemplate {

@@ -3,12 +3,12 @@ package io.legado.app.ui.config.ai.image
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.legado.app.domain.gateway.AiImageGateway
+import io.legado.app.domain.gateway.AiProfileGateway
 import io.legado.app.domain.model.AiCapability
 import io.legado.app.domain.model.AiImageModels
 import io.legado.app.domain.model.AiImagePromptBuilder
 import io.legado.app.domain.model.AiImageRequest
 import io.legado.app.domain.model.AiImageResult
-import io.legado.app.domain.model.AiModelConfig
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 class AiImageWorkspaceViewModel(
     private val gateway: AiImageGateway,
-    private val model: AiModelConfig,
+    private val aiProfileGateway: AiProfileGateway,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AiImageWorkspaceUiState())
     val uiState = _uiState.asStateFlow()
@@ -55,6 +55,9 @@ class AiImageWorkspaceViewModel(
             )
             _uiState.update { it.copy(status = AiImageGenerationStatus.Generating, promptPreview = preview, error = null) }
             runCatching {
+                val model = aiProfileGateway.getModelConfig("default-image")
+                    ?: aiProfileGateway.getModelConfig("default")
+                    ?: error("请先在 AI 设置中配置生图模型")
                 require(AiCapability.IMAGE_GENERATION in AiImageModels.capabilities(model.modelId, model.capabilities.joinToString())) {
                     "当前模型未声明生图能力"
                 }

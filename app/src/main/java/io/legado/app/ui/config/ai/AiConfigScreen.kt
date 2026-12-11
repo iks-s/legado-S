@@ -40,6 +40,7 @@ fun AiConfigRouteScreen(
     onNavigateToTranslation: () -> Unit,
     onNavigateToAiSummary: () -> Unit,
     onNavigateToAiPrompt: () -> Unit,
+    onNavigateToAiImage: () -> Unit,
     viewModel: AiConfigViewModel = koinViewModel()
 ) {
     AiConfigScreen(
@@ -51,7 +52,8 @@ fun AiConfigRouteScreen(
         onNavigateToModelEdit = onNavigateToModelEdit,
         onNavigateToTranslation = onNavigateToTranslation,
         onNavigateToAiSummary = onNavigateToAiSummary,
-        onNavigateToAiPrompt = onNavigateToAiPrompt
+        onNavigateToAiPrompt = onNavigateToAiPrompt,
+        onNavigateToAiImage = onNavigateToAiImage
     )
 }
 
@@ -66,7 +68,8 @@ fun AiConfigScreen(
     onNavigateToModelEdit: (providerId: String?, modelProfileId: String?) -> Unit,
     onNavigateToTranslation: () -> Unit,
     onNavigateToAiSummary: () -> Unit,
-    onNavigateToAiPrompt: () -> Unit
+    onNavigateToAiPrompt: () -> Unit,
+    onNavigateToAiImage: () -> Unit,
 ) {
     val scrollBehavior = GlassTopAppBarDefaults.defaultScrollBehavior()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -133,6 +136,16 @@ fun AiConfigScreen(
                             }
                         )
                     }
+                }
+            }
+
+            item {
+                SplicedColumnGroup(title = stringResource(R.string.ai_image_generation)) {
+                    ClickableSettingItem(
+                        title = stringResource(R.string.ai_image_workspace),
+                        description = stringResource(R.string.ai_image_workspace_desc),
+                        onClick = onNavigateToAiImage,
+                    )
                 }
             }
 
