@@ -53,8 +53,8 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew \
+            -I .github/gradle/skip-kmp-checks.gradle \
             :app:assembleAppCoreDebug \
-            -x kmpPartiallyResolvedDependenciesChecker \
             --no-daemon \
             --no-parallel \
             --max-workers=1 \

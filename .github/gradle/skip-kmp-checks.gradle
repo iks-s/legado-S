@@ -1,0 +1,10 @@
+// Android APK CI does not need Miuix's cross-platform partial dependency checker.
+// The checker is registered inside an included build, so a root `-x taskName`
+// cannot select it. This init script disables matching tasks in every build.
+gradle.allprojects { project ->
+    project.tasks.configureEach { task ->
+        if (task.name == 'kmpPartiallyResolvedDependenciesChecker') {
+            task.enabled = false
+        }
+    }
+}
