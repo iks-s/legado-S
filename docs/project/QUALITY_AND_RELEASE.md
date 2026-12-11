@@ -41,6 +41,12 @@
 - 发布说明包含改动职责、验证结果、未验证风险和外部服务依赖
 - 不提交 APK、build、`.gradle`、签名文件、API key 或用户数据
 
+## 当前云端构建记录
+
+- `48805081746`（提交 `edaf6bb`）：失败于 JitPack `zxing-lite:3.4.1` HTTP 401。
+- `48810748120`（提交 `a047bd6`）：已越过 zxing 依赖解析，失败日志没有业务编译错误；运行在 Miuix/KMP 依赖检查与资源处理阶段被 runner action 中止，需下一次单独复核。
+- 以上失败不能作为本机编译证据；本机仍禁止 Gradle/Android 编译。
+
 ## GitHub Flow
 
 1. 从 `main` 创建短生命周期分支：`feat/ai-image-profile`、`fix/read-aloud-narration`。
