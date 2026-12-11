@@ -72,7 +72,10 @@ class ZReadAloudService : BaseReadAloudService() {
         }
         synthesisJob = lifecycleScope.launch(Dispatchers.IO) {
             val key = cacheKey(voice.pluginId, voice.voice, text)
-            val file = File(cacheDir, "$key.${voice.dataJson.hashCode().toUInt().toString(16)}.mp3")
+            val format = runCatching {
+                org.json.JSONObject(voice.dataJson).optString("audioFormat", "mp3").lowercase()
+            }.getOrDefault("mp3").ifBlank { "mp3" }
+            val file = File(cacheDir, "$key.${voice.dataJson.hashCode().toUInt().toString(16)}.$format")
             if (!file.exists()) engine.synthesize(voice, text, file)
             launch(Dispatchers.Main) {
                 if (generation != playbackGeneration || !BaseReadAloudService.isAlive) return@launch

@@ -7,6 +7,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.MediaType.Companion.toMediaType
 import org.mozilla.javascript.Scriptable
 import org.mozilla.javascript.ScriptableObject
+import org.mozilla.javascript.BaseFunction
+import org.mozilla.javascript.Context
 
 /** Z·阅读的朗读前处理脚本格式（脚本与音色配置分离）。 */
 data class ZReadAloudSpeechScript(
@@ -51,7 +53,12 @@ object ZReadAloudSpeechScriptRegistry {
                     this["speakText"] = value
                     this["source"] = SpeechScriptSource(sourceName)
                     this["java"] = SpeechScriptJavaBridge()
-                    this["log"] = { message: Any? -> android.util.Log.d("ZSpeechScript", message?.toString().orEmpty()) }
+                    this["log"] = object : BaseFunction() {
+                        override fun call(cx: Context, scope: Scriptable, thisObj: Scriptable, args: Array<out Any?>): Any? {
+                            android.util.Log.d("ZSpeechScript", args.joinToString(" "))
+                            return org.mozilla.javascript.Undefined.instance
+                        }
+                    }
                 }
                 if (result is String) value = result
             }
