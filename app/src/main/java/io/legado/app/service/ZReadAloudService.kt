@@ -90,6 +90,16 @@ class ZReadAloudService : BaseReadAloudService() {
         player.clearMediaItems()
     }
 
+    override fun pauseReadAloud(abandonFocus: Boolean) {
+        super.pauseReadAloud(abandonFocus)
+        player.pause()
+    }
+
+    override fun resumeReadAloud() {
+        super.resumeReadAloud()
+        if (player.mediaItemCount > 0) player.play() else play()
+    }
+
     override fun onDestroy() {
         playStop()
         player.release()
