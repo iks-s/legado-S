@@ -1,6 +1,5 @@
 package io.legado.app.ui.book.readaloud.plugin
 
-import androidx.compose.runtime.Stable
 import io.legado.app.help.readaloud.plugin.ReadAloudPluginManifest
 import io.legado.app.help.readaloud.plugin.ReadAloudPluginVoice
 import kotlinx.collections.immutable.ImmutableMap
@@ -8,7 +7,6 @@ import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
-@Stable
 data class ZPluginManagerUiState(
     val loading: Boolean = false,
     val plugins: ImmutableList<ReadAloudPluginManifest> = persistentListOf(),
