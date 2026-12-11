@@ -31,7 +31,7 @@ class ZReadAloudService : BaseReadAloudService() {
     private val player by lazy { ExoPlayer.Builder(this).build() }
     private var synthesisJob: Job? = null
     private var playbackGeneration = 0L
-    private val cacheDir by lazy { File(filesDir, "read_aloud/z_audio").apply { mkdirs() } }
+    private val zAudioCacheDir by lazy { File(filesDir, "read_aloud/z_audio").apply { mkdirs() } }
 
     override fun onCreate() {
         super.onCreate()
@@ -76,7 +76,7 @@ class ZReadAloudService : BaseReadAloudService() {
             val format = runCatching {
                 org.json.JSONObject(voice.dataJson).optString("audioFormat", "mp3").lowercase()
             }.getOrDefault("mp3").ifBlank { "mp3" }
-            val file = File(cacheDir, "$key.${voice.dataJson.hashCode().toUInt().toString(16)}.$format")
+            val file = File(zAudioCacheDir, "$key.${voice.dataJson.hashCode().toUInt().toString(16)}.$format")
             if (!file.exists() || file.length() <= 0L) {
                 file.delete()
                 engine.synthesize(voice, text, file)
