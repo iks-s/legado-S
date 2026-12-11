@@ -15,7 +15,11 @@ object ZReadAloudPluginRegistry {
     private val gson = Gson()
 
     fun register(manifest: ReadAloudPluginManifest, pluginVoices: Collection<ReadAloudPluginVoice>) {
-        manifests[manifest.id] = manifest
+        val existingManifest = manifests[manifest.id]
+        manifests[manifest.id] = if (existingManifest == null) manifest else manifest.copy(
+            userVars = existingManifest.userVars + manifest.userVars,
+            variables = manifest.variables + existingManifest.variables,
+        )
         if (pluginVoices.isNotEmpty()) {
             voices.entries.removeIf { it.value.pluginId == manifest.id }
         }

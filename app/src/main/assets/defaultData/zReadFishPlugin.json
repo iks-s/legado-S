@@ -9,7 +9,7 @@
       "author": "Z·阅读兼容插件",
       "version": "1",
       "enabled": true,
-      "code": "var api = String(ttsrv.tts.userVars.apiKey || ttsrv.tts.userVars.key || ''); var endpoint = String(ttsrv.tts.userVars.endpoint || 'https://api.fish.audio'); var model = String(ttsrv.tts.userVars.model || 's2.1'); var format = String((ttsrv.tts.data && ttsrv.tts.data.audioFormat) || 'mp3'); var body = JSON.stringify({text:String(ttsrv.tts.text || ''), reference_id:String(ttsrv.tts.voice || ''), format:format, prosody:{speed:Number(ttsrv.tts.rate || 1), volume:Number(ttsrv.tts.volume || 1)}}); var response = ttsrv.httpPostBytes(endpoint.replace(/\\/$/, '') + '/v1/tts', body, {'Authorization':'Bearer ' + api, 'Content-Type':'application/json', 'model':model}); return response;",
+      "code": "var PluginJS = { getAudio: function(text, locale, voice, rate, volume, pitch) { var api = String(ttsrv.tts.userVars.apiKey || ttsrv.tts.userVars.key || ''); var endpoint = String(ttsrv.tts.userVars.endpoint || 'https://api.fish.audio'); var model = String(ttsrv.tts.userVars.model || 's2.1'); var format = String((ttsrv.tts.data && ttsrv.tts.data.audioFormat) || 'mp3'); var body = JSON.stringify({text:String(text || ''), reference_id:String(voice || ''), format:format, prosody:{speed:Number(rate || 1), volume:Number(volume || 1)}}); return ttsrv.httpPostBytes(endpoint.replace(/\\/$/, '') + '/v1/tts', body, {'Authorization':'Bearer ' + api, 'Content-Type':'application/json', 'model':model}); } };",
       "userVars": {},
       "defVars": {},
       "variables": {

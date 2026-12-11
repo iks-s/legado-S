@@ -77,10 +77,16 @@ class ZReadAloudService : BaseReadAloudService() {
                 org.json.JSONObject(voice.dataJson).optString("audioFormat", "mp3").lowercase()
             }.getOrDefault("mp3").ifBlank { "mp3" }
             val file = File(zAudioCacheDir, "$key.${voice.dataJson.hashCode().toUInt().toString(16)}.$format")
-            if (!file.exists() || file.length() <= 0L) {
+            val synthesized = runCatching {
+                if (!file.exists() || file.length() <= 0L) {
+                    file.delete()
+                    engine.synthesize(voice, text, file)
+                } else true
+            }.onFailure { error ->
+                android.util.Log.e("ZReadAloudService", "Z 插件合成失败", error)
                 file.delete()
-                engine.synthesize(voice, text, file)
-            }
+            }.getOrDefault(false)
+            if (!synthesized) return@launch
             launch(Dispatchers.Main) {
                 if (generation != playbackGeneration || pause || !BaseReadAloudService.isAlive || !file.exists() || file.length() <= 0L) return@launch
                 player.setMediaItem(MediaItem.fromUri(file.toUri()))
