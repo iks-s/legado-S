@@ -1,7 +1,7 @@
 name: Android build
 
 on:
-  # One-shot rebuild for standalone Z read aloud settings UI.
+  # 朗读功能全部完成后再由维护者手动触发。
   workflow_dispatch:
   push:
     branches: [cloud-main]
