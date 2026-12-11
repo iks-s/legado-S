@@ -1,15 +1,8 @@
 name: Android build
 
 on:
-  # One-shot cloud build trigger for final Kotlin bridge fixes.
+  # 朗读功能全部完成后再由维护者手动触发。
   workflow_dispatch:
-  push:
-    branches: [cloud-main]
-    paths:
-      - '.github/workflows/build.yml'
-      - 'app/src/main/java/io/legado/app/**'
-      - 'app/src/main/res/**'
-      - 'app/src/main/assets/defaultData/**'
 permissions:
   contents: write
 
