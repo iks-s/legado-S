@@ -3437,6 +3437,7 @@
     <string name="read_aloud_preparing_content">Preparing read-aloud content…</string>
     <string name="read_aloud_default_tts">Default TTS</string>
     <string name="read_aloud_speaker_engine">%1$s · %2$s</string>
+    <string name="read_aloud_voice_rule">Voice rule: %s</string>
     <string name="read_aloud_position_chars">%1$d chars</string>
     <string name="read_aloud_position_kchars">%1$.1fK chars</string>
     <string name="cloud_tts_engine_saved">Cloud TTS engine saved</string>

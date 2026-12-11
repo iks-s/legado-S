@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.readaloud.player
 
 import androidx.compose.runtime.Stable
+import io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason
 import io.legado.app.domain.model.settings.ReadAloudTimerMode
 import io.legado.app.ui.widget.components.player.PlayerChapterUi
 import kotlinx.collections.immutable.ImmutableList
@@ -31,6 +32,7 @@ data class ReadAloudPlayerUiState(
     val chapterLength: Int = 1,
     val engineName: String = "",
     val speakerName: String = "",
+    val voiceResolutionReason: SpeechVoiceResolutionReason = SpeechVoiceResolutionReason.NoVoiceAvailable,
     val isPaused: Boolean = false,
     /**
      * 朗读服务是否在跑（`BaseReadAloudService.isRun`）。

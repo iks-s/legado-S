@@ -55,6 +55,7 @@ import io.legado.app.domain.model.readaloud.ReadAloudSessionStatus
 import io.legado.app.domain.model.readaloud.SpeechAnalysisMode
 import io.legado.app.domain.model.readaloud.SpeechPlanItem
 import io.legado.app.domain.model.readaloud.SpeechVoiceSelection
+import io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason
 import io.legado.app.domain.model.readaloud.resolveReadAloudStartPosition
 import io.legado.app.domain.model.readaloud.shouldSpeakChapterTitle
 import io.legado.app.domain.model.settings.ReadAloudContentSplitMode
@@ -1221,6 +1222,9 @@ abstract class BaseReadAloudService : BaseService(),
             characterName = speechPlan.getOrNull(
                 cursor.cueIndex - playbackQueue.leadingTitleCueCount
             )?.segment?.characterName.orEmpty(),
+            voiceResolutionReason = speechPlan.getOrNull(
+                cursor.cueIndex - playbackQueue.leadingTitleCueCount
+            )?.resolution?.reason ?: SpeechVoiceResolutionReason.NoVoiceAvailable,
             roleType = cue.roleType,
         ))
         refreshMediaSessionPlaybackState()

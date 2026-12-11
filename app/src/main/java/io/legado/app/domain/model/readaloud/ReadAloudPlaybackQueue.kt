@@ -45,6 +45,8 @@ data class ReadAloudPlaybackInfo(
     val text: String = "",
     val engineName: String = "",
     val characterName: String = "",
+    /** 人物/旁白音色的命中规则，供播放页解释当前决策。 */
+    val voiceResolutionReason: SpeechVoiceResolutionReason = SpeechVoiceResolutionReason.NoVoiceAvailable,
     val roleType: SpeechRoleType = SpeechRoleType.Narrator,
     val chapterTitle: String = "",
     val chapterIndex: Int = -1,

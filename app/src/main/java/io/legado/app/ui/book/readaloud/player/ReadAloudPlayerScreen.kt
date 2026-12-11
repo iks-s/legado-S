@@ -558,6 +558,10 @@ private fun CoverPage(
                 ),
                 onClick = { onIntent(ReadAloudPlayerIntent.OpenSheet(ReadAloudPlayerSheet.Voice)) },
             )
+            TextCard(
+                text = stringResource(R.string.read_aloud_voice_rule, state.voiceResolutionReason.displayLabel()),
+                onClick = { onIntent(ReadAloudPlayerIntent.OpenSheet(ReadAloudPlayerSheet.Voice)) },
+            )
             if (state.speed != 5) {
                 val speedMax = ReadAloudSpeedLimit.sliderMax(state.maxPlaybackSpeed)
                 TextCard(

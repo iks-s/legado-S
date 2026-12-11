@@ -15,6 +15,7 @@ import io.legado.app.domain.model.readaloud.ContentSplitPolicies
 import io.legado.app.domain.model.readaloud.ReadAloudEngineSelection
 import io.legado.app.domain.model.readaloud.ReadAloudSessionStatus
 import io.legado.app.domain.model.readaloud.ReadAloudVoice
+import io.legado.app.domain.model.readaloud.SpeechVoiceResolutionReason
 import io.legado.app.domain.model.readaloud.VoiceCatalogEntry
 import io.legado.app.domain.model.settings.ReadAloudContentSplitMode
 import io.legado.app.domain.model.settings.ReadAloudTimerMode
@@ -172,6 +173,7 @@ class ReadAloudPlayerCoordinator(
             playbackText = playback.text,
             engineName = playback.engineName,
             speakerName = playback.characterName.ifBlank { playback.roleType.storageValue },
+            voiceResolutionReason = playback.voiceResolutionReason,
             isPaused = session.status != ReadAloudSessionStatus.Playing,
             speed = readAloudSettingsGateway.currentSettings.ttsSpeechRate,
             ttsFollowSys = settings.ttsFollowSys,
@@ -211,6 +213,7 @@ class ReadAloudPlayerCoordinator(
             playbackText = playback.text,
             engineName = playback.engineName,
             speakerName = playback.characterName.ifBlank { playback.roleType.storageValue },
+            voiceResolutionReason = playback.voiceResolutionReason,
             isPaused = session.status != ReadAloudSessionStatus.Playing,
             speed = readAloudSettingsGateway.currentSettings.ttsSpeechRate,
             ttsFollowSys = readAloudSettingsGateway.currentSettings.ttsFollowSys,
@@ -554,6 +557,7 @@ data class ReadAloudPlayerSourceState(
     val playbackText: String,
     val engineName: String,
     val speakerName: String,
+    val voiceResolutionReason: SpeechVoiceResolutionReason = SpeechVoiceResolutionReason.NoVoiceAvailable,
     val isPaused: Boolean,
     val speed: Int,
     val ttsFollowSys: Boolean,

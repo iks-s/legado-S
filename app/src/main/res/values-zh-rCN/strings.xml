@@ -3432,6 +3432,7 @@
     <string name="read_aloud_preparing_content">正在准备朗读内容…</string>
     <string name="read_aloud_default_tts">默认 TTS</string>
     <string name="read_aloud_speaker_engine">%1$s · %2$s</string>
+    <string name="read_aloud_voice_rule">匹配规则：%s</string>
     <string name="read_aloud_position_chars">%1$d 字</string>
     <string name="read_aloud_position_kchars">%1$.1f 千字</string>
     <string name="cloud_tts_engine_saved">云 TTS 引擎已保存</string>

@@ -288,6 +288,7 @@ class ReadAloudPlayerViewModel(
             chapterLength = source.chapterLength,
             engineName = source.engineName,
             speakerName = source.speakerName,
+            voiceResolutionReason = source.voiceResolutionReason,
             isPaused = source.isPaused,
             readAloudRunning = BaseReadAloudService.isRun,
             speed = source.speed,
