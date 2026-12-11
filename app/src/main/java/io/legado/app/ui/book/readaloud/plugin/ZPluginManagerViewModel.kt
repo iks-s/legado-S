@@ -43,8 +43,9 @@ class ZPluginManagerViewModel(
             is ZPluginManagerIntent.TogglePlugin -> ZReadAloudPluginRegistry.manifest(intent.id)?.let { plugin ->
                 onIntent(ZPluginManagerIntent.SavePlugin(plugin.copy(enabled = !plugin.enabled)))
             }
+            is ZPluginManagerIntent.OpenVoiceBinding -> _uiState.update { it.copy(bindingVoiceId = intent.voiceId) }
             is ZPluginManagerIntent.RebindVoice -> runCatching { store.rebindVoice(intent.voiceId, intent.pluginId) }
-                .onSuccess { syncVoices(); refresh() }.onFailure(::error)
+                .onSuccess { _uiState.update { it.copy(bindingVoiceId = null) }; syncVoices(); refresh() }.onFailure(::error)
             is ZPluginManagerIntent.ToggleVoiceGroup -> _uiState.update { state ->
                 val groups = state.expandedVoiceGroups.toMutableSet()
                 if (!groups.add(intent.group)) groups.remove(intent.group)

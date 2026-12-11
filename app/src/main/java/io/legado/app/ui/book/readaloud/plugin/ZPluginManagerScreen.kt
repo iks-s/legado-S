@@ -132,10 +132,8 @@ fun ZPluginManagerScreen(
                                             if (!state.plugins.any { it.id == voice.pluginId }) {
                                                 Text(stringResource(R.string.z_tts_voice_unavailable))
                                             } else {
-                                                state.plugins.forEach { plugin ->
-                                                    Button(onClick = { onIntent(ZPluginManagerIntent.RebindVoice(voice.id, plugin.id)) }) {
-                                                        Text("绑定 ${plugin.name}")
-                                                    }
+                                                Button(onClick = { onIntent(ZPluginManagerIntent.OpenVoiceBinding(voice.id)) }) {
+                                                    Text(stringResource(R.string.z_tts_voice_rebind))
                                                 }
                                             }
                                         }
@@ -144,6 +142,14 @@ fun ZPluginManagerScreen(
                             }
                         }
                     }
+                }
+            }
+        }
+        state.bindingVoiceId?.let { voiceId ->
+            Text(stringResource(R.string.z_tts_voice_rebind))
+            state.plugins.forEach { plugin ->
+                Button(onClick = { onIntent(ZPluginManagerIntent.RebindVoice(voiceId, plugin.id)) }) {
+                    Text(plugin.name.ifBlank { plugin.id })
                 }
             }
         }

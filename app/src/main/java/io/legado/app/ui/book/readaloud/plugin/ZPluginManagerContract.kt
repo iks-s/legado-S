@@ -21,6 +21,7 @@ data class ZPluginManagerUiState(
     val selectedPluginId: String? = null,
     val editor: ReadAloudPluginManifest? = null,
     val scriptEditor: io.legado.app.help.readaloud.plugin.ZReadAloudSpeechScript? = null,
+    val bindingVoiceId: String? = null,
     val error: String? = null,
 )
 
@@ -32,6 +33,7 @@ sealed interface ZPluginManagerIntent {
     data class DeletePlugin(val id: String) : ZPluginManagerIntent
     data class TogglePlugin(val id: String) : ZPluginManagerIntent
     data class RebindVoice(val voiceId: String, val pluginId: String) : ZPluginManagerIntent
+    data class OpenVoiceBinding(val voiceId: String) : ZPluginManagerIntent
     data class ToggleVoiceGroup(val group: String) : ZPluginManagerIntent
     data class ToggleVoiceSubGroup(val group: String, val subGroup: String) : ZPluginManagerIntent
     data class ToggleVoiceThirdGroup(val group: String, val subGroup: String, val thirdGroup: String) : ZPluginManagerIntent
