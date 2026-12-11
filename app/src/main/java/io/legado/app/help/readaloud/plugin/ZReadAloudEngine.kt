@@ -1,0 +1,36 @@
+package io.legado.app.help.readaloud.plugin
+
+import java.io.File
+
+/**
+ * Z·阅读独立朗读引擎 facade。
+ *
+ * MD3 只把正文、音色和输出文件交给这里；脚本预处理、插件执行、WebSocket、音频字节
+ * 归一化全部属于 Z 引擎。播放器可以继续复用 Android/ExoPlayer 基础设施。
+ */
+class ZReadAloudEngine(
+    private val runtime: ZReadAloudPluginRuntime = ZReadAloudPluginRuntime(),
+) {
+    suspend fun synthesize(
+        voice: ReadAloudPluginVoice,
+        text: String,
+        output: File,
+        userVars: Map<String, String> = emptyMap(),
+    ): Boolean {
+        val manifest = ZReadAloudPluginRegistry.manifest(voice.pluginId)
+            ?: throw IllegalStateException("Z 插件不存在: ${voice.pluginId}")
+        val audio = runtime.synthesize(manifest, voice, text, userVars)
+        output.parentFile?.mkdirs()
+        output.writeBytes(audio.bytes)
+        return output.length() > 0L
+    }
+
+    fun preprocess(text: String, engineId: String, sourceName: String = ""): String =
+        ZReadAloudSpeechScriptRegistry.apply(text, engineId, sourceName)
+
+    fun preprocessForVoice(text: String, voice: ReadAloudPluginVoice): String =
+        preprocess(text, "plugin:${voice.pluginId}", voice.displayName)
+
+    fun isAvailable(pluginId: String, voiceTag: String): Boolean =
+        ZReadAloudPluginRegistry.isExecutable(pluginId, voiceTag)
+}

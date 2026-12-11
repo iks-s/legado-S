@@ -77,6 +77,7 @@ import io.legado.app.help.readaloud.playback.SystemTtsFileSynthesizer
 import io.legado.app.help.readaloud.plugin.ReadAloudPluginManifest
 import io.legado.app.help.readaloud.plugin.ReadAloudPluginVoice
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
+import io.legado.app.help.readaloud.plugin.ZReadAloudEngine
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRuntime
 import io.legado.app.help.readaloud.plugin.ZReadAloudSpeechScriptRegistry
 import io.legado.app.help.readaloud.playback.httpTtsAudioCacheSourceKey
@@ -133,6 +134,7 @@ class HttpReadAloudService : BaseReadAloudService(),
 
     private val httpAudioSynthesizer = HttpTtsAudioSynthesizer(GlobalContext.get().get<HttpTtsRepository>())
     private val zPluginRuntime = ZReadAloudPluginRuntime()
+    private val zReadAloudEngine = ZReadAloudEngine(zPluginRuntime)
     private val readAloudSettingsGateway = GlobalContext.get().get<ReadAloudSettingsGateway>()
     private var readAloudSettings: ReadAloudSettings = readAloudSettingsGateway.currentSettings
 
@@ -988,8 +990,9 @@ class HttpReadAloudService : BaseReadAloudService(),
                                             ?: throw NoStackTraceException("TTS 插件不存在：${routedVoice.engineId}")
                                         val pluginVoice = ZReadAloudPluginRegistry.voice(routedVoice.engineId, routedVoice.speakerId)
                                             ?: throw NoStackTraceException("TTS 插件音色不存在：${routedVoice.speakerId}")
-                                        val audio = zPluginRuntime.synthesize(manifest, pluginVoice, speakText)
-                                        synthesizeSpeakFile(fileName) { output -> output.writeBytes(audio.bytes); true }
+                                        synthesizeSpeakFile(fileName) { output ->
+                                            zReadAloudEngine.synthesize(pluginVoice, speakText, output)
+                                        }
                                     } else {
                                         val inputStream = getSpeakStream(
                                             itemHttpTts, speakText, routedVoice, cueEmotion
@@ -1263,8 +1266,9 @@ class HttpReadAloudService : BaseReadAloudService(),
                         ?: throw NoStackTraceException("TTS 插件不存在：${routedVoice.engineId}")
                     val pluginVoice = ZReadAloudPluginRegistry.voice(routedVoice.engineId, routedVoice.speakerId)
                         ?: throw NoStackTraceException("TTS 插件音色不存在：${routedVoice.speakerId}")
-                    val audio = zPluginRuntime.synthesize(manifest, pluginVoice, speakText)
-                    synthesizeSpeakFile(fileName) { output -> output.writeBytes(audio.bytes); true }
+                    synthesizeSpeakFile(fileName) {
+                        zReadAloudEngine.synthesize(pluginVoice, speakText, it)
+                    }
                 }
 
                 ReadAloudVoice.ENGINE_HTTP -> {
