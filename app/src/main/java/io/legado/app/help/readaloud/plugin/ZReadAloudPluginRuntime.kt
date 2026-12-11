@@ -12,6 +12,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okio.ByteString
 import org.mozilla.javascript.Scriptable
 import org.mozilla.javascript.ScriptableObject
+import org.mozilla.javascript.NativeObject
 import splitties.init.appCtx
 import java.io.File
 import java.security.MessageDigest

@@ -61,7 +61,7 @@ fun ZPluginManagerScreen(
             Button(onClick = { onIntent(ZPluginManagerIntent.DismissEditor) }) { Text(stringResource(R.string.z_tts_plugin_cancel)) }
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { Text("朗读预处理脚本") }
+            item { Text("Z·阅读朗读脚本插件") }
             item { Button(onClick = { onIntent(ZPluginManagerIntent.NewScript) }) { Text("新建脚本") } }
             items(state.scripts, key = { "script:${it.id}" }) { script ->
                 Column(modifier = Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
