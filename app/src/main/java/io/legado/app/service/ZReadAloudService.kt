@@ -7,7 +7,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.common.Player
 import androidx.lifecycle.lifecycleScope
-import io.legado.app.constant.IntentAction
 import io.legado.app.help.readaloud.plugin.ZReadAloudEngine
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
 import io.legado.app.utils.servicePendingIntent
@@ -39,6 +38,7 @@ class ZReadAloudService : BaseReadAloudService() {
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_ENDED && !pause) {
+                    upTtsProgress((readerReadAloudChapter?.pageStart(pageIndex) ?: 0) + contentList.getOrNull(nowSpeak).orEmpty().length)
                     advanceSpeechUnit()
                 }
             }
@@ -76,7 +76,6 @@ class ZReadAloudService : BaseReadAloudService() {
             if (!file.exists()) engine.synthesize(voice, text, file)
             launch(Dispatchers.Main) {
                 if (generation != playbackGeneration || !BaseReadAloudService.isAlive) return@launch
-                upTtsProgress((readerReadAloudChapter?.pageStart(pageIndex) ?: 0) + text.length)
                 player.setMediaItem(MediaItem.fromUri(file.toUri()))
                 player.prepare()
                 player.play()
