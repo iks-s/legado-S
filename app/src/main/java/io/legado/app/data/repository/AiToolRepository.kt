@@ -14,6 +14,7 @@ import io.legado.app.data.entities.BookCharacterProfile
 import io.legado.app.data.entities.BookCharacterRelation
 import io.legado.app.data.entities.BookKnowledgeEntry
 import io.legado.app.data.entities.BookOutlineNode
+import io.legado.app.constant.AppLog
 import io.legado.app.domain.gateway.AiMemoryGateway
 import io.legado.app.domain.gateway.AiToolGateway
 import io.legado.app.domain.gateway.BookKnowledgeGateway
@@ -25,8 +26,12 @@ import io.legado.app.help.book.BookHelp
 import io.legado.app.help.book.ContentProcessor
 import io.legado.app.utils.GSON
 import io.legado.app.utils.MD5Utils
+import io.legado.app.domain.model.DiagnosticLogEntry
+import io.legado.app.domain.model.DiagnosticRedactor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import splitties.init.appCtx
+import java.io.File
 import kotlin.uuid.Uuid
 
 class AiToolRepository(
@@ -79,6 +84,7 @@ class AiToolRepository(
             TOOL_SEARCH_CHAPTER_CONTENT -> searchChapterContent(args)
             TOOL_SEARCH_BOOKMARKS -> searchBookmarks(args)
             TOOL_GET_READING_STATS -> getReadingStats(args)
+            TOOL_GET_DIAGNOSTIC_SNAPSHOT -> getDiagnosticSnapshot(args)
             TOOL_GET_AI_ARTIFACTS -> getAiArtifacts(args)
             TOOL_SEARCH_BOOK_CHARACTERS -> searchBookCharacters(args)
             TOOL_GET_CHARACTER_PROFILE -> getCharacterProfile(args)
@@ -99,6 +105,46 @@ class AiToolRepository(
             callId = call.id,
             name = call.name,
             content = content
+        )
+    }
+
+    private fun getDiagnosticSnapshot(args: JsonObject): String {
+        val query = args.string("query").orEmpty().trim()
+        val limit = args.int("limit", 50).coerceIn(1, 100)
+        val logs = AppLog.logs.asSequence()
+            .map { (time, message, throwable) ->
+                DiagnosticLogEntry(
+                    timestamp = time,
+                    level = if (throwable == null) "info" else "error",
+                    message = DiagnosticRedactor.redact(
+                        buildString {
+                            append(message)
+                            throwable?.let { append("\\n").append(it::class.simpleName).append(": ").append(it.message.orEmpty()) }
+                        },
+                    ),
+                )
+            }
+            .filter { query.isBlank() || it.message.contains(query, ignoreCase = true) }
+            .take(limit)
+            .toList()
+        val preferenceFiles = appCtx.filesDir.listFiles()
+            ?.filter { it.extension == "xml" || it.name.endsWith("_preferences.xml") }
+            ?.map { file ->
+                val safeName = file.name
+                mapOf(
+                    "file" to safeName,
+                    "size" to file.length(),
+                    "readable" to file.canRead(),
+                )
+            }
+            .orEmpty()
+        return GSON.toJson(
+            mapOf(
+                "scope" to "authorized diagnostic snapshot",
+                "logs" to logs,
+                "preferenceFiles" to preferenceFiles,
+                "redaction" to listOf("api keys", "tokens", "cookies", "passwords", "private keys", "long values"),
+            ),
         )
     }
 
@@ -913,6 +959,7 @@ class AiToolRepository(
         const val TOOL_SEARCH_CHAPTER_CONTENT = "search_chapter_content"
         const val TOOL_SEARCH_BOOKMARKS = "search_bookmarks"
         const val TOOL_GET_READING_STATS = "get_reading_stats"
+        const val TOOL_GET_DIAGNOSTIC_SNAPSHOT = "get_diagnostic_snapshot"
         const val TOOL_GET_AI_ARTIFACTS = "get_ai_artifacts"
         const val TOOL_SEARCH_BOOK_CHARACTERS = "search_book_characters"
         const val TOOL_GET_CHARACTER_PROFILE = "get_character_profile"
@@ -1023,6 +1070,14 @@ class AiToolRepository(
                     "query" to stringSchema("Optional book title or author filter."),
                     "date" to stringSchema("Optional date filter for daily records, format YYYY-MM-DD."),
                     "limit" to intSchema("Maximum number of records to return.")
+                )
+            ),
+            AiToolDefinition(
+                name = TOOL_GET_DIAGNOSTIC_SNAPSHOT,
+                description = "Read a redacted diagnostic snapshot of app logs and preference file metadata. Never returns secret values or arbitrary file contents.",
+                inputSchema = objectSchema(
+                    "query" to stringSchema("Optional log keyword filter."),
+                    "limit" to intSchema("Maximum number of redacted log entries to return."),
                 )
             ),
             AiToolDefinition(
