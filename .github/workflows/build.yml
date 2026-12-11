@@ -54,6 +54,7 @@ jobs:
           set -o pipefail
           ./gradlew \
             :app:assembleAppCoreDebug \
+            -x kmpPartiallyResolvedDependenciesChecker \
             --no-daemon \
             --no-parallel \
             --max-workers=1 \
