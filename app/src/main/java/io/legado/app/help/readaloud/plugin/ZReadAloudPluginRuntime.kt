@@ -45,7 +45,7 @@ class ZReadAloudPluginRuntime(
             plugin = plugin,
             voice = voice,
             text = processedText,
-            userVars = plugin.userVars + userVars,
+            userVars = plugin.variables.mapValues { (_, spec) -> spec.defaultValue } + plugin.userVars + userVars,
             loginUrl = plugin.loginUrl,
             websocketFactory = websocketFactory,
         )
