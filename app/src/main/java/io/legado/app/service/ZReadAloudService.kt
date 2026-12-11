@@ -16,6 +16,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.io.File
 import java.security.MessageDigest
+import org.json.JSONObject
 
 /**
  * Z·阅读独立朗读服务。
@@ -56,6 +57,7 @@ class ZReadAloudService : BaseReadAloudService() {
         val generation = playbackGeneration
         val index = nowSpeak.coerceIn(contentList.indices)
         val text = contentList[index]
+        writeScriptContext(text)
         val route = io.legado.app.model.ReadAloud.coordinatorDefaultSpeakerId
         val voice = ZReadAloudPluginRegistry.voice(
             io.legado.app.model.ReadAloud.coordinatorDefaultEngineId,
@@ -104,6 +106,20 @@ class ZReadAloudService : BaseReadAloudService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int =
         super.onStartCommand(intent, flags, startId)
+
+    private fun writeScriptContext(text: String) {
+        val book = bookSession.book ?: return
+        val context = JSONObject()
+            .put("bookName", book.name)
+            .put("chapterTitle", readerReadAloudChapter?.title.orEmpty())
+            .put("chapterIndex", readerReadAloudChapter?.chapterIndex ?: bookSession.chapterIndex)
+            .put("paragraphIndex", nowSpeak)
+            .put("texts", contentList.joinToString("\\n"))
+            .put("text", text)
+        val file = File(filesDir, "read_aloud/z_script_files/Download/chajian/mingwuyan/data.json")
+        file.parentFile?.mkdirs()
+        file.writeText(context.toString())
+    }
 
     private fun cacheKey(pluginId: String, voice: String, text: String): String {
         val digest = MessageDigest.getInstance("SHA-256")
