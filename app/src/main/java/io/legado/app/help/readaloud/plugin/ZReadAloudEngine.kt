@@ -27,7 +27,7 @@ class ZReadAloudEngine(
         output: File,
         userVars: Map<String, String> = emptyMap(),
     ): Boolean {
-        val audio = synthesizeAudio(voice, text, userVars)
+        val audio = synthesizeAudio(voice, preprocessForVoice(text, voice), userVars)
         output.parentFile?.mkdirs()
         output.writeBytes(audio.bytes)
         return output.length() > 0L
@@ -36,8 +36,16 @@ class ZReadAloudEngine(
     fun preprocess(text: String, engineId: String, sourceName: String = ""): String =
         ZReadAloudSpeechScriptRegistry.apply(text, engineId, sourceName)
 
-    fun preprocessForVoice(text: String, voice: ReadAloudPluginVoice): String =
-        preprocess(text, "plugin:${voice.pluginId}", voice.displayName)
+    fun preprocessForVoice(text: String, voice: ReadAloudPluginVoice): String {
+        val keys = buildSet {
+            add(voice.pluginId)
+            add("plugin:${voice.pluginId}")
+            add("http:${voice.pluginId}")
+            runCatching { com.google.gson.JsonParser.parseString(voice.dataJson).asJsonObject }
+                .getOrNull()?.get("engineId")?.asString?.takeIf(String::isNotBlank)?.let { add("http:$it") }
+        }
+        return ZReadAloudSpeechScriptRegistry.applyForEngines(text, keys, voice.displayName)
+    }
 
     fun isAvailable(pluginId: String, voiceTag: String): Boolean =
         ZReadAloudPluginRegistry.isExecutable(pluginId, voiceTag)

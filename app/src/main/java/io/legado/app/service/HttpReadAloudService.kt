@@ -789,11 +789,7 @@ class HttpReadAloudService : BaseReadAloudService(),
         if (routedVoice.engineType != ReadAloudVoice.ENGINE_SYSTEM) {
             return synthesizeSingleCue(routedVoice, cue, content, chapterTitle, httpTts)
         }
-        val speakText = ZReadAloudSpeechScriptRegistry.apply(
-            content.readAloudSpeechText(),
-            "http:${httpTts.id}",
-            httpTts.name,
-        )
+        val speakText = content.readAloudSpeechText()
         if (speakText.isEmpty()) {
             createSilentSound(fileName)
             return true
@@ -1235,11 +1231,7 @@ class HttpReadAloudService : BaseReadAloudService(),
     ): Boolean {
         val sourceKey = sourceKeyForCue(routedVoice, cue, httpTts)
         val fileName = md5SpeakFileName(content, chapterTitle, sourceKey = sourceKey)
-        val speakText = ZReadAloudSpeechScriptRegistry.apply(
-            content.readAloudSpeechText(),
-            "http:${httpTts.id}",
-            httpTts.name,
-        )
+        val speakText = content.readAloudSpeechText()
         if (speakText.isEmpty()) {
             createSilentSound(fileName)
             return true

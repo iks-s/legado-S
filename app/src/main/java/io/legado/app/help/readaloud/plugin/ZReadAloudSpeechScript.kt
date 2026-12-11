@@ -37,11 +37,14 @@ object ZReadAloudSpeechScriptRegistry {
         replace(scripts.filterNot { it.id == id })
     }
 
-    fun apply(text: String, engineKey: String, sourceName: String = ""): String {
+    fun apply(text: String, engineKey: String, sourceName: String = ""): String =
+        applyForEngines(text, setOf(engineKey), sourceName)
+
+    fun applyForEngines(text: String, engineKeys: Set<String>, sourceName: String = ""): String {
         var value = text
         scripts.filter { it.isEnabled }.forEach { script ->
             val bindings = script.bindTtsEngines.split(',').map { it.trim() }.filter(String::isNotBlank)
-            if (bindings.isNotEmpty() && engineKey !in bindings) return@forEach
+            if (bindings.isNotEmpty() && bindings.none { it in engineKeys }) return@forEach
             runCatching {
                 val result = RhinoScriptEngine.eval(script.code.removePrefix("@js:").trim()) {
                     this["text"] = value
