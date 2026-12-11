@@ -53,6 +53,14 @@ class ZReadAloudPluginStore(
         return scripts
     }
 
+    fun saveSpeechScripts(values: List<ZReadAloudSpeechScript>) {
+        ZReadAloudSpeechScriptRegistry.replace(values)
+        File(context.filesDir, "read_aloud/z_speech_scripts.json").apply {
+            parentFile?.mkdirs()
+            writeText(gson.toJson(values))
+        }
+    }
+
     fun loadSpeechScripts() {
         val file = File(context.filesDir, "read_aloud/z_speech_scripts.json")
         if (!file.exists()) return
@@ -77,7 +85,12 @@ class ZReadAloudPluginStore(
     }
 
     fun importJson(json: String): List<ReadAloudPluginManifest> {
-        val root = JsonParser.parseString(json).asJsonObject
+        val parsed = JsonParser.parseString(json)
+        if (parsed.isJsonArray) {
+            importSpeechScriptsJson(json)
+            return emptyList()
+        }
+        val root = parsed.asJsonObject
         val bundle = when {
             root.has("plugins") && root.get("plugins").isJsonArray -> parseZPluginBundle(root)
             root.has("configs") && root.get("configs").isJsonArray ->

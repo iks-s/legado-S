@@ -7,6 +7,8 @@ import io.legado.app.help.readaloud.plugin.ReadAloudPluginManifest
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginStore
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginVoiceSync
+import io.legado.app.help.readaloud.plugin.ZReadAloudSpeechScriptRegistry
+import io.legado.app.help.readaloud.plugin.ZReadAloudSpeechScript
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -45,6 +47,12 @@ class ZPluginManagerViewModel(
                 if (!groups.add(intent.group)) groups.remove(intent.group)
                 state.copy(expandedVoiceGroups = groups.toImmutableList())
             }
+            is ZPluginManagerIntent.EditScript -> _uiState.update { it.copy(scriptEditor = ZReadAloudSpeechScriptRegistry.find(intent.id)) }
+            is ZPluginManagerIntent.UpdateScript -> _uiState.update { it.copy(scriptEditor = intent.value) }
+            is ZPluginManagerIntent.SaveScript -> runCatching {
+                store.saveSpeechScripts(ZReadAloudSpeechScriptRegistry.all().map { if (it.id == intent.value.id) intent.value else it })
+            }.onSuccess { _uiState.update { it.copy(scriptEditor = null) }; refresh() }.onFailure(::error)
+            ZPluginManagerIntent.DismissScriptEditor -> _uiState.update { it.copy(scriptEditor = null) }
             is ZPluginManagerIntent.ImportJson -> runCatching { store.importJson(intent.json) }.onSuccess { refresh() }.onFailure(::error)
             ZPluginManagerIntent.ExportJson -> _effects.tryEmit(ZPluginManagerEffect.OpenExportPicker("ttsPlugins.json"))
             ZPluginManagerIntent.ImportFile -> _effects.tryEmit(ZPluginManagerEffect.OpenImportPicker)
@@ -88,6 +96,7 @@ class ZPluginManagerViewModel(
                     .groupBy { voice -> voice.groupName.ifBlank { "未分组" } }
                     .mapValues { (_, values) -> values.toImmutableList() }
                     .toImmutableMap(),
+                scripts = ZReadAloudSpeechScriptRegistry.all().toImmutableList(),
             )
         }
     }

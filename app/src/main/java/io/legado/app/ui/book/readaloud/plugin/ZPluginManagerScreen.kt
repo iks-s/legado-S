@@ -61,6 +61,24 @@ fun ZPluginManagerScreen(
             Button(onClick = { onIntent(ZPluginManagerIntent.DismissEditor) }) { Text(stringResource(R.string.z_tts_plugin_cancel)) }
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item { Text("朗读预处理脚本") }
+            items(state.scripts, key = { "script:${it.id}" }) { script ->
+                Column(modifier = Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(script.name)
+                    Text("顺序：${script.order}，绑定：${script.bindTtsEngines.ifBlank { "全部引擎" }}")
+                    Text(if (script.isEnabled) "已启用" else "已停用")
+                    Button(onClick = { onIntent(ZPluginManagerIntent.EditScript(script.id)) }) { Text("编辑脚本") }
+                }
+            }
+            item {
+                state.scriptEditor?.let { script ->
+                    OutlinedTextField(script.name, { onIntent(ZPluginManagerIntent.UpdateScript(script.copy(name = it))) }, label = { Text("脚本名称") })
+                    OutlinedTextField(script.bindTtsEngines, { onIntent(ZPluginManagerIntent.UpdateScript(script.copy(bindTtsEngines = it))) }, label = { Text("绑定引擎") })
+                    OutlinedTextField(script.code, { onIntent(ZPluginManagerIntent.UpdateScript(script.copy(code = it))) }, label = { Text("脚本代码") }, modifier = Modifier.fillMaxWidth(), minLines = 10)
+                    Button(onClick = { onIntent(ZPluginManagerIntent.SaveScript(script)) }) { Text("保存脚本") }
+                    Button(onClick = { onIntent(ZPluginManagerIntent.DismissScriptEditor) }) { Text("取消") }
+                }
+            }
             item { Text("插件") }
             items(state.plugins, key = { "plugin:${it.id}" }) { plugin: ReadAloudPluginManifest ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -93,6 +111,12 @@ fun ZPluginManagerScreen(
                             Text(stringResource(R.string.z_tts_voice_bind, voice.pluginId))
                             if (!state.plugins.any { it.id == voice.pluginId }) {
                                 Text(stringResource(R.string.z_tts_voice_unavailable))
+                            } else {
+                                state.plugins.forEach { plugin ->
+                                    Button(onClick = { onIntent(ZPluginManagerIntent.RebindVoice(voice.id, plugin.id)) }) {
+                                        Text("绑定 ${plugin.name}")
+                                    }
+                                }
                             }
                         }
                     }

@@ -15,8 +15,10 @@ data class ZPluginManagerUiState(
     val voices: ImmutableList<ReadAloudPluginVoice> = persistentListOf(),
     val voiceGroups: ImmutableMap<String, ImmutableList<ReadAloudPluginVoice>> = persistentMapOf(),
     val expandedVoiceGroups: ImmutableList<String> = persistentListOf(),
+    val scripts: ImmutableList<io.legado.app.help.readaloud.plugin.ZReadAloudSpeechScript> = persistentListOf(),
     val selectedPluginId: String? = null,
     val editor: ReadAloudPluginManifest? = null,
+    val scriptEditor: io.legado.app.help.readaloud.plugin.ZReadAloudSpeechScript? = null,
     val error: String? = null,
 )
 
@@ -28,6 +30,10 @@ sealed interface ZPluginManagerIntent {
     data class DeletePlugin(val id: String) : ZPluginManagerIntent
     data class RebindVoice(val voiceId: String, val pluginId: String) : ZPluginManagerIntent
     data class ToggleVoiceGroup(val group: String) : ZPluginManagerIntent
+    data class EditScript(val id: Long) : ZPluginManagerIntent
+    data class UpdateScript(val value: io.legado.app.help.readaloud.plugin.ZReadAloudSpeechScript) : ZPluginManagerIntent
+    data class SaveScript(val value: io.legado.app.help.readaloud.plugin.ZReadAloudSpeechScript) : ZPluginManagerIntent
+    data object DismissScriptEditor : ZPluginManagerIntent
     data class ImportJson(val json: String) : ZPluginManagerIntent
     data object ExportJson : ZPluginManagerIntent
     data object ImportFile : ZPluginManagerIntent
