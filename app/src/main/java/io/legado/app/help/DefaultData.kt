@@ -33,11 +33,13 @@ object DefaultData {
             val fishPlugin = appCtx.assets.open("defaultData/zReadFishPlugin.json").bufferedReader().use { it.readText() }
             pluginStore.importJson(fishPlugin)
         }
-        if (!zDataDir.resolve("z_plugins.json").exists()) {
-            val voiceConfigs = appCtx.assets.open("defaultData/zReadVoiceConfigs.json").bufferedReader().use { it.readText() }
-            pluginStore.importJson(voiceConfigs)
+        if (!io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry.hasVoices(fishPluginId)) {
             val fishConfigs = appCtx.assets.open("defaultData/zReadFishVoiceConfigs.json").bufferedReader().use { it.readText() }
             pluginStore.importJson(fishConfigs)
+        }
+        if (io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry.voices().isEmpty()) {
+            val voiceConfigs = appCtx.assets.open("defaultData/zReadVoiceConfigs.json").bufferedReader().use { it.readText() }
+            pluginStore.importJson(voiceConfigs)
         }
     }
 
