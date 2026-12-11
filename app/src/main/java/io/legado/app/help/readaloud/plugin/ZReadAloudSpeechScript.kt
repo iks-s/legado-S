@@ -27,6 +27,10 @@ object ZReadAloudSpeechScriptRegistry {
         replace(scripts.map { if (it.id == value.id) value else it })
     }
 
+    fun remove(id: Long) {
+        replace(scripts.filterNot { it.id == id })
+    }
+
     fun apply(text: String, engineKey: String, sourceName: String = ""): String {
         var value = text
         scripts.filter { it.isEnabled }.forEach { script ->

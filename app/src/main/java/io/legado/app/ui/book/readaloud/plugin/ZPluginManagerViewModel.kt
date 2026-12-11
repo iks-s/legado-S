@@ -40,6 +40,9 @@ class ZPluginManagerViewModel(
             }
             is ZPluginManagerIntent.DeletePlugin -> runCatching { store.delete(intent.id) }
                 .onSuccess { syncVoices(); refresh() }.onFailure(::error)
+            is ZPluginManagerIntent.TogglePlugin -> ZReadAloudPluginRegistry.manifest(intent.id)?.let { plugin ->
+                onIntent(ZPluginManagerIntent.SavePlugin(plugin.copy(enabled = !plugin.enabled)))
+            }
             is ZPluginManagerIntent.RebindVoice -> runCatching { store.rebindVoice(intent.voiceId, intent.pluginId) }
                 .onSuccess { syncVoices(); refresh() }.onFailure(::error)
             is ZPluginManagerIntent.ToggleVoiceGroup -> _uiState.update { state ->
@@ -47,11 +50,38 @@ class ZPluginManagerViewModel(
                 if (!groups.add(intent.group)) groups.remove(intent.group)
                 state.copy(expandedVoiceGroups = groups.toImmutableList())
             }
+            is ZPluginManagerIntent.ToggleVoiceSubGroup -> _uiState.update { state ->
+                val key = "${intent.group}/${intent.subGroup}"
+                val groups = state.expandedVoiceSubGroups.toMutableSet()
+                if (!groups.add(key)) groups.remove(key)
+                state.copy(expandedVoiceSubGroups = groups.toImmutableList())
+            }
+            is ZPluginManagerIntent.ToggleVoiceThirdGroup -> _uiState.update { state ->
+                val key = "${intent.group}/${intent.subGroup}/${intent.thirdGroup}"
+                val groups = state.expandedVoiceThirdGroups.toMutableSet()
+                if (!groups.add(key)) groups.remove(key)
+                state.copy(expandedVoiceThirdGroups = groups.toImmutableList())
+            }
+            ZPluginManagerIntent.NewScript -> _uiState.update {
+                it.copy(scriptEditor = ZReadAloudSpeechScript(0L, "", "", isEnabled = true))
+            }
             is ZPluginManagerIntent.EditScript -> _uiState.update { it.copy(scriptEditor = ZReadAloudSpeechScriptRegistry.find(intent.id)) }
             is ZPluginManagerIntent.UpdateScript -> _uiState.update { it.copy(scriptEditor = intent.value) }
             is ZPluginManagerIntent.SaveScript -> runCatching {
-                store.saveSpeechScripts(ZReadAloudSpeechScriptRegistry.all().map { if (it.id == intent.value.id) intent.value else it })
+                require(intent.value.name.isNotBlank() && intent.value.code.isNotBlank())
+                val current = ZReadAloudSpeechScriptRegistry.all()
+                val value = intent.value.copy(id = intent.value.id.takeIf { it != 0L } ?: System.currentTimeMillis())
+                store.saveSpeechScripts(current.filterNot { it.id == value.id } + value)
             }.onSuccess { _uiState.update { it.copy(scriptEditor = null) }; refresh() }.onFailure(::error)
+            is ZPluginManagerIntent.ToggleScript -> ZReadAloudSpeechScriptRegistry.find(intent.id)?.let {
+                store.saveSpeechScripts(ZReadAloudSpeechScriptRegistry.all().map { script -> if (script.id == it.id) script.copy(isEnabled = !script.isEnabled) else script })
+                refresh()
+            }
+            is ZPluginManagerIntent.DeleteScript -> {
+                ZReadAloudSpeechScriptRegistry.remove(intent.id)
+                store.saveSpeechScripts(ZReadAloudSpeechScriptRegistry.all())
+                refresh()
+            }
             ZPluginManagerIntent.DismissScriptEditor -> _uiState.update { it.copy(scriptEditor = null) }
             is ZPluginManagerIntent.ImportJson -> runCatching { store.importJson(intent.json) }.onSuccess { refresh() }.onFailure(::error)
             ZPluginManagerIntent.ExportJson -> _effects.tryEmit(ZPluginManagerEffect.OpenExportPicker("ttsPlugins.json"))

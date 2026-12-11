@@ -62,12 +62,15 @@ fun ZPluginManagerScreen(
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { Text("朗读预处理脚本") }
+            item { Button(onClick = { onIntent(ZPluginManagerIntent.NewScript) }) { Text("新建脚本") } }
             items(state.scripts, key = { "script:${it.id}" }) { script ->
                 Column(modifier = Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(script.name)
                     Text("顺序：${script.order}，绑定：${script.bindTtsEngines.ifBlank { "全部引擎" }}")
                     Text(if (script.isEnabled) "已启用" else "已停用")
+                    Button(onClick = { onIntent(ZPluginManagerIntent.ToggleScript(script.id)) }) { Text(if (script.isEnabled) "停用" else "启用") }
                     Button(onClick = { onIntent(ZPluginManagerIntent.EditScript(script.id)) }) { Text("编辑脚本") }
+                    Button(onClick = { onIntent(ZPluginManagerIntent.DeleteScript(script.id)) }) { Text("删除脚本") }
                 }
             }
             item {
@@ -92,6 +95,9 @@ fun ZPluginManagerScreen(
                             Text(stringResource(R.string.z_tts_plugin_login_url))
                         }
                     }
+                    Button(onClick = { onIntent(ZPluginManagerIntent.TogglePlugin(plugin.id)) }) {
+                        Text(if (plugin.enabled) "停用插件" else "启用插件")
+                    }
                     Button(onClick = { onIntent(ZPluginManagerIntent.DeletePlugin(plugin.id)) }) {
                         Text(stringResource(R.string.z_tts_plugin_delete))
                     }
@@ -105,16 +111,34 @@ fun ZPluginManagerScreen(
                     }
                 }
                 if (group in state.expandedVoiceGroups) {
-                    items(voices, key = { "voice:${it.id}" }) { voice ->
-                        Column(modifier = Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(voice.displayName.ifBlank { voice.voiceTag })
-                            Text(stringResource(R.string.z_tts_voice_bind, voice.pluginId))
-                            if (!state.plugins.any { it.id == voice.pluginId }) {
-                                Text(stringResource(R.string.z_tts_voice_unavailable))
-                            } else {
-                                state.plugins.forEach { plugin ->
-                                    Button(onClick = { onIntent(ZPluginManagerIntent.RebindVoice(voice.id, plugin.id)) }) {
-                                        Text("绑定 ${plugin.name}")
+                    voices.groupBy { it.subGroupName.ifBlank { "未分子组" } }.forEach { (subGroup, subVoices) ->
+                        item(key = "subgroup:$group/$subGroup") {
+                            Button(onClick = { onIntent(ZPluginManagerIntent.ToggleVoiceSubGroup(group, subGroup)) }) {
+                                Text("  $subGroup（${subVoices.size}）")
+                            }
+                        }
+                        if ("$group/$subGroup" in state.expandedVoiceSubGroups) {
+                            subVoices.groupBy { it.thirdGroupName.ifBlank { "未分三级组" } }.forEach { (thirdGroup, thirdVoices) ->
+                                item(key = "thirdgroup:$group/$subGroup/$thirdGroup") {
+                                    Button(onClick = { onIntent(ZPluginManagerIntent.ToggleVoiceThirdGroup(group, subGroup, thirdGroup)) }) {
+                                        Text("    $thirdGroup（${thirdVoices.size}）")
+                                    }
+                                }
+                                if ("$group/$subGroup/$thirdGroup" in state.expandedVoiceThirdGroups) {
+                                    items(thirdVoices, key = { "voice:${it.id}" }) { voice ->
+                                        Column(modifier = Modifier.padding(start = 28.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(voice.displayName.ifBlank { voice.voiceTag })
+                                            Text(stringResource(R.string.z_tts_voice_bind, voice.pluginId))
+                                            if (!state.plugins.any { it.id == voice.pluginId }) {
+                                                Text(stringResource(R.string.z_tts_voice_unavailable))
+                                            } else {
+                                                state.plugins.forEach { plugin ->
+                                                    Button(onClick = { onIntent(ZPluginManagerIntent.RebindVoice(voice.id, plugin.id)) }) {
+                                                        Text("绑定 ${plugin.name}")
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }

@@ -24,7 +24,10 @@ class ZReadAloudPluginVoiceSync(
         }
         syncVoices(
             entries = entries,
-            managedSources = ZReadAloudPluginRegistry.manifests().mapTo(hashSetOf()) { "z_plugin:${it.id}" },
+            managedSources = buildSet {
+                addAll(ZReadAloudPluginRegistry.manifests().map { "z_plugin:${it.id}" })
+                addAll(ZReadAloudPluginRegistry.voices().map { "z_plugin:${it.pluginId}" })
+            },
             removeMissingEngineTypes = setOf(ReadAloudVoice.ENGINE_PLUGIN),
             managedScope = { it.engineType == ReadAloudVoice.ENGINE_PLUGIN },
         )
