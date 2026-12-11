@@ -20,7 +20,7 @@ platform adapters (Android storage, media, network, AI provider, TTS engine)
 - ViewModel 通过 Gateway/Repository/UseCase 操作数据。
 - AI provider 只接收领域请求，密钥、HTTP、文件和缓存留在平台 adapter。
 - TTS 决策输出结构化的 `speakerId`、`reason`、`isNarration` 和错误原因，UI 不自行猜测。
-- AI 诊断通过白名单 `DiagnosticSnapshot` 读取配置/日志，通过 `SettingsMutationPlan` 写入；不向模型暴露任意文件系统或任意命令执行能力。
+- AI 诊断通过分区授权的 `DiagnosticSnapshot` 读取本软件全部配置/日志域；敏感字段先脱敏，不向模型暴露任意文件系统或任意命令执行能力。通过 `SettingsMutationPlan` 写入，修改前必须展示 diff。
 
 ## 3. AI 生图领域模型方向
 

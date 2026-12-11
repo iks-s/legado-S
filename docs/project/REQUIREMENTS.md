@@ -16,7 +16,7 @@
 | TTS-03 | 音色分组 | 支持文件夹、标签、收藏、试听、批量移动和导入导出；删除前显示影响范围 | P1 | voice model/schema |
 | TTS-04 | 在线模型动态配置 | Agnes 等在线引擎模型来自可更新配置/能力列表，不硬编码唯一模型；服务不可用时保留上次有效配置 | P1 | provider API |
 | SHELF-01 | 书架美化 | 支持清晰的列表/网格/分组状态，长标题、封面失败、空书架、加载失败均有可读状态 | P1 | bookshelf feature |
-| AI-DIAG-01 | 配置/日志读取授权 | 用户主动授权后，AI 只能读取白名单配置和脱敏日志；界面显示读取范围 | P0 | privacy boundary |
+| AI-DIAG-01 | 全量配置/日志读取授权 | 用户主动授权后，AI 可按分区读取本软件全部配置和日志；密钥、Cookie、个人路径和正文默认脱敏，界面显示完整读取范围 | P0 | privacy boundary |
 | AI-DIAG-02 | 配置修改可审计 | 修改前展示 diff，用户确认后写入；支持撤销、备份、失败回滚和变更记录 | P0 | settings gateway |
 | AI-DIAG-03 | 问题定位 | 能关联错误时间、功能、配置版本和日志片段，输出证据、可能原因、建议动作 | P1 | structured diagnostics |
 | CI-01 | 云端构建 | PR 验证、main 构建、手动发布均在 GitHub Actions；本机不要求 Android SDK | P0 | workflow/secrets |
