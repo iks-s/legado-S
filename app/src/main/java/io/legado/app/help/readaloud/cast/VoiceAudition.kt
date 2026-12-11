@@ -11,8 +11,8 @@ import io.legado.app.domain.model.readaloud.ReadAloudVoice
 import io.legado.app.domain.model.readaloud.SystemTtsVoiceConfig
 import io.legado.app.help.readaloud.playback.CloudTtsAudioSynthesizer
 import io.legado.app.help.readaloud.playback.SystemTtsFileSynthesizer
+import io.legado.app.help.readaloud.plugin.ZReadAloudEngine
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
-import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRuntime
 import io.legado.app.ui.config.readConfig.ReadConfig
 import io.legado.app.utils.GSON
 import org.koin.core.context.GlobalContext
@@ -60,9 +60,7 @@ object VoiceAudition {
                 if (manifest == null || pluginVoice == null) {
                     false
                 } else {
-                    output.parentFile?.mkdirs()
-                    output.writeBytes(ZReadAloudPluginRuntime().synthesize(manifest, pluginVoice, text).bytes)
-                    true
+                    ZReadAloudEngine().synthesize(pluginVoice, text, output)
                 }
             }
 
