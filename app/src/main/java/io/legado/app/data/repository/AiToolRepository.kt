@@ -127,17 +127,22 @@ class AiToolRepository(
             .filter { query.isBlank() || it.message.contains(query, ignoreCase = true) }
             .take(limit)
             .toList()
-        val preferenceFiles = appCtx.filesDir.listFiles()
-            ?.filter { it.extension == "xml" || it.name.endsWith("_preferences.xml") }
-            ?.map { file ->
-                val safeName = file.name
+        val configDirectories = listOf(
+            appCtx.filesDir,
+            File(appCtx.applicationInfo.dataDir, "shared_prefs"),
+        )
+        val preferenceFiles = configDirectories
+            .flatMap { directory -> directory.listFiles().orEmpty().toList() }
+            .filter { it.extension == "xml" || it.name.endsWith("_preferences.xml") }
+            .distinctBy { it.absolutePath }
+            .map { file ->
                 mapOf(
-                    "file" to safeName,
+                    "file" to file.name,
+                    "directory" to file.parentFile?.name.orEmpty(),
                     "size" to file.length(),
                     "readable" to file.canRead(),
                 )
             }
-            .orEmpty()
         return GSON.toJson(
             mapOf(
                 "scope" to "authorized diagnostic snapshot",
