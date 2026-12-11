@@ -79,7 +79,6 @@ import io.legado.app.help.readaloud.plugin.ReadAloudPluginVoice
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRegistry
 import io.legado.app.help.readaloud.plugin.ZReadAloudEngine
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginRuntime
-import io.legado.app.help.readaloud.plugin.ZReadAloudSpeechScriptRegistry
 import io.legado.app.help.readaloud.playback.httpTtsAudioCacheSourceKey
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
