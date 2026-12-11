@@ -56,13 +56,15 @@ dependencyResolutionManagement {
         }
         maven { url 'https://maven.aliyun.com/repository/google' }
         maven { url 'https://maven.aliyun.com/repository/public' }
+        // Maven Central also hosts several com.github artifacts (including zxing-lite).
+        // Keep it before JitPack so CI does not fail on JitPack-only authentication errors.
+        mavenCentral()
         maven {
             url = uri("https://jitpack.io")
             content {
                 includeGroupByRegex("com\\.github.*")
             }
         }
-        mavenCentral()
     }
 }
 rootProject.name = 'legado'
