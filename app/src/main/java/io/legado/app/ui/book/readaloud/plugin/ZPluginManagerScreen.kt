@@ -36,31 +36,27 @@ fun ZPluginManagerScreen(
         Button(onClick = { onIntent(ZPluginManagerIntent.ImportFile) }) { Text(stringResource(R.string.z_tts_plugin_import)) }
         Button(onClick = { onIntent(ZPluginManagerIntent.ExportJson) }) { Text(stringResource(R.string.z_tts_plugin_export)) }
         state.error?.let { Text(stringResource(R.string.z_tts_plugin_error, it)) }
-        state.editor?.let { editor ->
-            OutlinedTextField(editor.id, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(id = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_id)) })
-            OutlinedTextField(editor.name, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(name = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_name)) })
-            OutlinedTextField(editor.author, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(author = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_author)) })
-            OutlinedTextField(editor.version, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(version = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_version)) })
-            OutlinedTextField(editor.description, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(description = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_description)) })
-            OutlinedTextField(editor.loginUrl, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(loginUrl = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_login_url)) })
-            (editor.variables.keys + editor.userVars.keys).distinct().forEach { key ->
-                val spec = editor.variables[key]
-                val value = editor.userVars[key] ?: spec?.defaultValue.orEmpty()
-                OutlinedTextField(
-                    value = value,
-                    onValueChange = { updated ->
-                        onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(userVars = editor.userVars + (key to updated))))
-                    },
-                    label = { Text(stringResource(R.string.z_tts_plugin_var, spec?.label?.ifBlank { key } ?: key)) },
-                    supportingText = { spec?.hint?.takeIf(String::isNotBlank)?.let { Text(it) } },
-                    visualTransformation = if (spec?.secret == true) PasswordVisualTransformation() else VisualTransformation.None,
-                )
-            }
-            OutlinedTextField(editor.code, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(code = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_code)) }, modifier = Modifier.fillMaxWidth(), minLines = 8)
-            Button(onClick = { onIntent(ZPluginManagerIntent.SavePlugin(editor)) }) { Text(stringResource(R.string.z_tts_plugin_save)) }
-            Button(onClick = { onIntent(ZPluginManagerIntent.DismissEditor) }) { Text(stringResource(R.string.z_tts_plugin_cancel)) }
-        }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                state.editor?.let { editor ->
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(editor.id, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(id = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_id)) })
+                        OutlinedTextField(editor.name, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(name = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_name)) })
+                        OutlinedTextField(editor.author, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(author = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_author)) })
+                        OutlinedTextField(editor.version, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(version = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_version)) })
+                        OutlinedTextField(editor.description, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(description = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_description)) })
+                        OutlinedTextField(editor.loginUrl, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(loginUrl = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_login_url)) })
+                        (editor.variables.keys + editor.userVars.keys).distinct().forEach { key ->
+                            val spec = editor.variables[key]
+                            val value = editor.userVars[key] ?: spec?.defaultValue.orEmpty()
+                            OutlinedTextField(value, { updated -> onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(userVars = editor.userVars + (key to updated)))) }, label = { Text(stringResource(R.string.z_tts_plugin_var, spec?.label?.ifBlank { key } ?: key)) }, supportingText = { spec?.hint?.takeIf(String::isNotBlank)?.let { Text(it) } }, visualTransformation = if (spec?.secret == true) PasswordVisualTransformation() else VisualTransformation.None)
+                        }
+                        OutlinedTextField(editor.code, { onIntent(ZPluginManagerIntent.UpdateEditor(editor.copy(code = it))) }, label = { Text(stringResource(R.string.z_tts_plugin_code)) }, modifier = Modifier.fillMaxWidth(), minLines = 8)
+                        Button(onClick = { onIntent(ZPluginManagerIntent.SavePlugin(editor)) }) { Text(stringResource(R.string.z_tts_plugin_save)) }
+                        Button(onClick = { onIntent(ZPluginManagerIntent.DismissEditor) }) { Text(stringResource(R.string.z_tts_plugin_cancel)) }
+                    }
+                }
+            }
             item { Text("Z·阅读朗读脚本插件") }
             item { Button(onClick = { onIntent(ZPluginManagerIntent.NewScript) }) { Text("新建脚本") } }
             items(state.scripts, key = { "script:${it.id}" }) { script ->
