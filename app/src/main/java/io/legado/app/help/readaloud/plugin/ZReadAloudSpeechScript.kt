@@ -1,6 +1,7 @@
 package io.legado.app.help.readaloud.plugin
 
 import com.script.rhino.RhinoScriptEngine
+import splitties.init.appCtx
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -73,7 +74,7 @@ class SpeechScriptSource(private val sourceName: String) {
 
 /** Bridge used by Z speech-script plugins; files stay inside app-private Z script storage. */
 class SpeechScriptJavaBridge(
-    private val root: java.io.File = java.io.File(io.legado.app.data.appCtx.filesDir, "read_aloud/z_script_files").apply { mkdirs() },
+    private val root: java.io.File = java.io.File(appCtx.filesDir, "read_aloud/z_script_files").apply { mkdirs() },
 ) {
     fun log(message: Any?) = android.util.Log.d("ZSpeechScript", message?.toString().orEmpty())
     fun ensureDirectory(path: String) { resolve(path).mkdirs() }
