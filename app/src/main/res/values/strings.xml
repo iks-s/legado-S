@@ -2,7 +2,7 @@
 <resources>
     <string name="oxygen_ui_engine" translatable="false">OxygenX</string>
     <!--App-->
-    <string name="app_name">阅读 s</string>
+    <string name="app_name">Reading S</string>
     <string name="z_tts_plugins">Z·阅读 TTS 插件</string>
     <string name="z_tts_plugin_id">插件 ID</string>
     <string name="z_tts_plugin_name">名称</string>
@@ -23,8 +23,8 @@
     <string name="z_tts_voice_bind">绑定插件：%1$s</string>
     <string name="z_tts_voice_rebind">重新绑定插件</string>
     <string name="z_tts_voice_unavailable">插件未安装</string>
-    <string name="app_name_a">Legado·A</string>
-    <string name="receiving_shared_label">Legado·search</string>
+    <string name="app_name_a">Reading S·A</string>
+    <string name="receiving_shared_label">Reading S · Search</string>
     <string name="tip_perm_request_storage">Legado needs storage access to find and read books. Please go "App Settings" to allow "Storage Permission".</string>
 
     <!--Other-->
@@ -198,10 +198,10 @@
     <string name="offline_cache_s">Cache the selected chapter(s) to Storage</string>
     <string name="change_origin">Change Origin</string>
     <string name="about_description">
-        \u3000\u3000 This is an open source reading software newly developed by Kotlin, welcome to join us.
+        \u3000\u3000 Reading S is an open source reader focused on a clear, stable and extensible reading experience.
     </string>
     <string name="app_share_description">
-        Legado (YueDu 3.0) download link：\n https://github.com/gedoor/legado/releases
+        Reading S project: \n https://github.com/iks-s/legado-S
     </string>
     <string name="version_name">Version %s</string>
     <string name="pt_background_verification">Background-verification</string>
@@ -761,7 +761,7 @@
     <string name="get_book_list_success">Search list obtained successfully%d</string>
     <string name="non_null_name_url">name and URL cannot be empty</string>
     <string name="gallery">Gallery</string>
-    <string name="get_ali_pay_hb">get AliPay red envelopes</string>
+    <string name="get_ali_pay_hb"></string>
     <string name="non_update_url">No update address</string>
     <string name="check_host_cookie">Opening the homepage, it will return to start page automatically after success</string>
     <string name="click_check_after_success">After successful login, please tap the icon on the upper right corner to test the homepage access</string>
@@ -1107,12 +1107,12 @@
     <string name="starting_download">Starting download</string>
     <string name="already_in_download">This book is already in Download list</string>
     <string name="click_to_open">Click to open</string>
-    <string name="follow_public_account_summary">Follow [Open Source Reading] to support me by clicking on ads</string>
-    <string name="weChat_appreciation_code">WeChat Tipping Code</string>
+    <string name="follow_public_account_summary"></string>
+    <string name="weChat_appreciation_code"></string>
     <string name="alipay">AliPay</string>
-    <string name="alipay_red_envelope_search_code">AliPay red envelope search code</string>
-    <string name="alipay_red_envelope_copy">537954522 Click to copy</string>
-    <string name="alipay_red_envelope_qr_code">AliPay red envelope QR code</string>
+    <string name="alipay_red_envelope_search_code"></string>
+    <string name="alipay_red_envelope_copy"></string>
+    <string name="alipay_red_envelope_qr_code"></string>
     <string name="alipay_payment_qr_code">AliPay QR code</string>
     <string name="qq_collection_qr_code">QQ Collection QR code</string>
     <string name="contributors_summary">gedoor,Invinciblelee,Xwite etc. Checking in github for details</string>

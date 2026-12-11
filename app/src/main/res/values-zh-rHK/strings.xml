@@ -1,6 +1,6 @@
 <resources>
     <!--App-->
-    <string name="app_name">閲讀 s</string>
+    <string name="app_name">閲讀S</string>
     <string name="z_tts_plugins">Z·閱讀 TTS 插件</string>
     <string name="z_tts_plugin_id">插件 ID</string>
     <string name="z_tts_plugin_name">名稱</string>
@@ -18,8 +18,8 @@
     <string name="z_tts_plugin_cancel">取消編輯</string>
     <string name="z_tts_plugin_error">錯誤：%1$s</string>
     <string name="z_tts_plugin_var">變數：%1$s</string>
-    <string name="app_name_a">閲讀·A</string>
-    <string name="receiving_shared_label">閲讀·搜尋</string>
+    <string name="app_name_a">閲讀S·A</string>
+    <string name="receiving_shared_label">閲讀S·搜尋</string>
     <string name="tip_perm_request_storage">閲讀需要訪問存儲卡權限，請前往「設定」—「應用程式權限」—開啟所需要的權限</string>
 
     <!--Other-->
@@ -117,7 +117,7 @@
         \u3000\u3000這是一款使用 Kotlin 全新開發的開源的閲讀應用程式，歡迎你的加入。
     </string>
     <string name="app_share_description">
-        閲讀3.0下載地址：\nhttps://github.com/gedoor/legado/releases
+        閲讀S項目：\nhttps://github.com/iks-s/legado-S
     </string>
     <string name="version_name">Version %s</string>
     <string name="pt_background_verification">後臺校驗書源</string>
@@ -642,7 +642,7 @@
     <string name="get_book_list_success">搜索列表獲取成功%d</string>
     <string name="non_null_name_url">名稱和 URL 不能為空</string>
     <string name="gallery">圖庫</string>
-    <string name="get_ali_pay_hb">領支付寶紅包</string>
+    <string name="get_ali_pay_hb"></string>
     <string name="non_update_url">沒有獲取到更新地址</string>
     <string name="check_host_cookie">正在打開首頁，成功自動返回主界面</string>
     <string name="click_check_after_success">登錄成功後請點擊右上角圖標進行首頁訪問測試</string>
@@ -907,14 +907,14 @@
     <string name="starting_download">正在啟動下載</string>
     <string name="already_in_download">該書已在下載列表</string>
     <string name="click_to_open">點擊打開</string>
-    <string name="follow_public_account_summary">關注[legado-top]點擊廣告支持我</string>
-    <string name="weChat_appreciation_code">微信讚賞碼</string>
+    <string name="follow_public_account_summary"></string>
+    <string name="weChat_appreciation_code"></string>
     <string name="alipay">支付寶</string>
-    <string name="alipay_red_envelope_search_code">支付寶紅包搜索碼</string>
-    <string name="alipay_red_envelope_copy">537954522 點擊複製</string>
-    <string name="alipay_red_envelope_qr_code">支付寶紅包二維碼</string>
-    <string name="alipay_payment_qr_code">支付寶收款二維碼</string>
-    <string name="qq_collection_qr_code">QQ收款二維碼</string>
+    <string name="alipay_red_envelope_search_code"></string>
+    <string name="alipay_red_envelope_copy"></string>
+    <string name="alipay_red_envelope_qr_code"></string>
+    <string name="alipay_payment_qr_code"></string>
+    <string name="qq_collection_qr_code"></string>
     <string name="contributors_summary">gedoor,Invinciblelee,Xwite等,詳情請在github中查看</string>
     <string name="clear_cache_summary">清除已下載書籍和字體緩存</string>
     <string name="default_cover">默認封面</string>
