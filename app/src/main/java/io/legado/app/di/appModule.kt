@@ -231,6 +231,7 @@ import io.legado.app.domain.usecase.SyncHttpTtsCatalogUseCase
 import io.legado.app.domain.usecase.SyncReadAloudVoicesUseCase
 import io.legado.app.help.readaloud.plugin.ZReadAloudPluginVoiceSync
 import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerViewModel
+import io.legado.app.ui.book.readaloud.plugin.ZReadAloudSettingsViewModel
 import io.legado.app.domain.usecase.TranslateChapterUseCase
 import io.legado.app.domain.usecase.BookshelfSeriesUseCase
 import io.legado.app.domain.usecase.UpdateBooksGroupUseCase
@@ -784,6 +785,7 @@ val appModule = module {
     }
     viewModelOf(::CloudTtsViewModel)
     viewModelOf(::ZPluginManagerViewModel)
+    viewModelOf(::ZReadAloudSettingsViewModel)
     viewModelOf(::TtsCacheViewModel)
     singleOf(::ReadAloudPlayerCoordinator)
     /**

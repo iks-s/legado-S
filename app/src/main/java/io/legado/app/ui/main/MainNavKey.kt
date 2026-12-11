@@ -261,6 +261,9 @@ data object MainRouteTtsCache : MainRoute
 data object MainRouteZTtsPlugins : MainRoute
 
 @Serializable
+data object MainRouteZReadAloudSettings : MainRoute
+
+@Serializable
 data class MainRouteBookKnowledgeList(
     val bookUrl: String,
 ) : MainRoute

@@ -125,6 +125,8 @@ import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerEffect
 import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerIntent
 import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerScreen
 import io.legado.app.ui.book.readaloud.plugin.ZPluginManagerViewModel
+import io.legado.app.ui.book.readaloud.plugin.ZReadAloudSettingsScreen
+import io.legado.app.ui.book.readaloud.plugin.ZReadAloudSettingsViewModel
 import io.legado.app.ui.book.readaloud.morph.ReadAloudMorphState
 import io.legado.app.ui.book.readaloud.player.rememberPlayerThemeOverride
 import io.legado.app.ui.book.search.SearchIntent
@@ -700,7 +702,7 @@ fun MainActivity.mainEntryProvider(
             onNavigateToRead = { pushRoute(MainRouteSettingsRead) },
             onNavigateToManga = { pushRoute(MainRouteSettingsManga()) },
             // 朗读规则 hub：入口从「我的」移到设置，页面标题与这里统一叫「朗读设置」
-            onNavigateToReadAloud = { pushRoute(MainRouteMultiRoleRule) },
+            onNavigateToReadAloud = { pushRoute(MainRouteZReadAloudSettings) },
             onNavigateToCover = { pushRoute(MainRouteSettingsCover) },
             onNavigateToTheme = { pushRoute(MainRouteSettingsTheme) },
             onNavigateToBackup = { pushRoute(MainRouteSettingsBackup) },
@@ -1972,6 +1974,16 @@ fun MainActivity.mainEntryProvider(
 
     entry<MainRouteMultiRoleRule> {
         SettingsDestinationContent(SettingsSearchPage.ReadAloud, onNavigateBack)
+    }
+
+    entry<MainRouteZReadAloudSettings> {
+        val viewModel = koinViewModel<ZReadAloudSettingsViewModel>()
+        ZReadAloudSettingsScreen(
+            enabled = viewModel.enabled.collectAsStateWithLifecycle().value,
+            onBack = { onNavigateBack() },
+            onToggle = viewModel::toggle,
+            onManagePlugins = { onNavigateToRoute(MainRouteZTtsPlugins) },
+        )
     }
 
     entry<MainRouteCastCapsuleStyle> {
